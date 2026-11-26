@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Daily Work Manager" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#F2F2F7" id="metaThemeColor" />
+<title>Daily Work Manager</title>
+<style>
+  :root {
+    --bg: #F2F2F7;
+    --surface: #FFFFFF;
+    --surface-2: #F9F9FB;
+    --glass: rgba(255, 255, 255, 0.82);
+    --border: rgba(60, 60, 67, 0.12);
+    --text: #1C1C1E;
+    --text-2: #636366;
+    --text-3: #8E8E93;
+    --blue: #007AFF;
+    --indigo: #5856D6;
+    --green: #34C759;
+    --orange: #FF9500;
+    --red: #FF3B30;
+    --teal: #30B0C7;
+    --purple: #AF52DE;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    --radius: 16px;
+    --radius-sm: 12px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  [data-theme="dark"] {
+    --bg: #000000;
+    --surface: #1C1C1E;
+    --surface-2: #2C2C2E;
+    --glass: rgba(28, 28, 30, 0.84);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #FFFFFF;
+    --text-2: #AEAEB2;
+    --text-3: #8E8E93;
+    --blue: #0A84FF;
+    --indigo: #5E5CE6;
+    --green: #30D158;
+    --orange: #FF9F0A;
+    --red: #FF453A;
+    --teal: #40CBE0;
+    --purple: #BF5AF2;
+    --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Splash Screen */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(145deg, #0F172A, #1D4ED8);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+  #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  #splash h1 { font-size: 22px; font-weight: 700; margin: 16px 0 4px; letter-spacing: -0.3px; }
+  #splash p { font-size: 13px; opacity: 0.78; margin: 0; }
+
+  /* Top Frosted Navigation Bar (No Banner Above Tabs) */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    padding: calc(8px + var(--safe-top)) 12px 8px;
+    background: var(--glass);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-btn {
+    width: 34px; height: 34px; border-radius: 9px; border: none; padding: 0;
+    background: transparent; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .seg-tabs {
+    flex: 1; display: flex; background: var(--surface-2);
+    padding: 3px; border-radius: 11px; border: 0.5px solid var(--border);
+    max-width: 520px; overflow-x: auto; scrollbar-width: none;
+  }
+  .seg-tabs::-webkit-scrollbar { display: none; }
+  .seg-tab {
+    flex: 1; border: none; background: transparent; color: var(--text-2);
+    font-size: 13px; font-weight: 600; padding: 6px 8px; border-radius: 8px;
+    cursor: pointer; white-space: nowrap; transition: all 0.18s ease;
+  }
+  .seg-tab.active {
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .top-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; }
+  .icon-btn {
+    height: 32px; min-width: 32px; padding: 0 8px; border-radius: 9px;
+    border: 0.5px solid var(--border); background: var(--surface); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* Main Container */
+  .app-main {
+    max-width: 960px; margin: 0 auto;
+    padding: 14px 14px calc(86px + var(--safe-bottom));
+  }
+
+  /* Story Bar (Instagram-style quick action pills) */
+  .story-bar {
+    display: flex; gap: 10px; overflow-x: auto; padding: 2px 0 12px;
+    scrollbar-width: none;
+  }
+  .story-bar::-webkit-scrollbar { display: none; }
+  .story-pill {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 0.5px solid var(--border);
+    padding: 8px 12px; border-radius: 999px; cursor: pointer;
+    box-shadow: var(--shadow); color: var(--text); font-size: 13px; font-weight: 600;
+    transition: transform 0.15s ease;
+  }
+  .story-pill:active { transform: scale(0.96); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Section Titles */
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 16px 4px 8px;
+  }
+  .sec-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--text-3);
+  }
+
+  /* Bento KPI Grid */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  @media (min-width: 680px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+  .kpi-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px; cursor: pointer;
+    box-shadow: var(--shadow); transition: transform 0.15s ease;
+    display: flex; flex-direction: column; gap: 8px; text-align: left;
+  }
+  .kpi-card:active { transform: scale(0.97); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+  .squircle {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .kpi-val { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.1; }
+  .kpi-lbl { font-size: 12px; color: var(--text-2); font-weight: 500; }
+  .kpi-sub { font-size: 11px; color: var(--text-3); }
+
+  /* iOS Inset Grouped List */
+  .group-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+  }
+  .list-row {
+    display: flex; align-items: center; gap: 12px; padding: 13px 14px;
+    cursor: pointer; background: transparent; border: none; width: 100%;
+    text-align: left; color: var(--text); position: relative;
+    transition: background 0.15s ease;
+  }
+  .list-row:not(:last-child)::after {
+    content: ""; position: absolute; left: 60px; right: 0; bottom: 0;
+    height: 0.5px; background: var(--border);
+  }
+  .list-row:active { background: var(--surface-2); }
+  .row-body { flex: 1; min-width: 0; }
+  .row-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: var(--surface-2); color: var(--text-2);
+  }
+  .badge-blue { background: rgba(0,122,255,0.12); color: var(--blue); }
+  .badge-green { background: rgba(52,199,89,0.14); color: var(--green); }
+  .badge-orange { background: rgba(255,149,0,0.14); color: var(--orange); }
+  .badge-red { background: rgba(255,59,48,0.14); color: var(--red); }
+  .chev { color: var(--text-3); flex-shrink: 0; }
+
+  /* Subpage Header */
+  .sub-header {
+    position: sticky; top: calc(51px + var(--safe-top)); z-index: 90;
+    margin: -14px -14px 14px; padding: 10px 14px;
+    background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .back-btn {
+    border: none; background: transparent; color: var(--blue);
+    font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;
+    cursor: pointer; padding: 4px 2px;
+  }
+  .sub-title { font-size: 16px; font-weight: 700; text-align: center; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .primary-btn {
+    background: var(--blue); color: #fff; border: none; border-radius: 10px;
+    padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .primary-btn:active { opacity: 0.85; }
+  .ghost-btn {
+    background: var(--surface-2); color: var(--text); border: 0.5px solid var(--border);
+    border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .danger-btn {
+    background: rgba(255,59,48,0.12); color: var(--red); border: none;
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Forms & Cards */
+  .panel {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 600px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 0.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-size: 14px; font-family: inherit; outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--blue); background: var(--surface);
+  }
+
+  /* Tank Gauge */
+  .tank-bar {
+    height: 10px; border-radius: 999px; background: var(--surface-2);
+    overflow: hidden; margin: 8px 0;
+  }
+  .tank-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), var(--blue)); transition: width 0.3s ease; }
+
+  /* Checklist Ring */
+  .ring-wrap { display: flex; align-items: center; gap: 16px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+    cursor: pointer; border-bottom: 0.5px solid var(--border);
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-box {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--text-3);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    transition: all 0.15s ease;
+  }
+  .check-item.done .check-box { background: var(--green); border-color: var(--green); color: #fff; }
+  .check-item.done .check-text { text-decoration: line-through; color: var(--text-3); }
+
+  /* Mobile Bottom Tab Bar */
+  .bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+    background: var(--glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    border-top: 0.5px solid var(--border);
+    padding: 6px 8px calc(6px + var(--safe-bottom));
+    display: grid; grid-template-columns: repeat(4, 1fr);
+  }
+  @media (min-width: 768px) { .bottom-bar { display: none; } }
+  .bot-tab {
+    border: none; background: transparent; color: var(--text-3);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10px; font-weight: 600; cursor: pointer; padding: 4px 0;
+  }
+  .bot-tab.active { color: var(--blue); }
+
+  /* Modal / Bottom Sheet */
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.45);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+    background: var(--surface); border-radius: 22px 22px 0 0;
+    padding: 16px 18px calc(22px + var(--safe-bottom));
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+  }
+  @media (min-width: 600px) {
+    .sheet-backdrop { align-items: center; }
+    .sheet { border-radius: 20px; margin: 16px; }
+  }
+  .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--border); margin: 0 auto 14px; }
+
+  /* Table Wrapper */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 0.5px solid var(--border); white-space: nowrap; }
+  th { font-size: 11px; text-transform: uppercase; color: var(--text-3); font-weight: 700; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: calc(74px + var(--safe-bottom)); left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--surface); padding: 10px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 300;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Notice Box */
+  .notice-box {
+    white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.6;
+    background: var(--surface-2); padding: 14px; border-radius: 12px; border: 0.5px solid var(--border);
+  }
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip {
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 0.5px solid var(--border); background: var(--surface); color: var(--text-2); cursor: pointer;
+  }
+  .chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+</style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash">
+  <svg width="78" height="78" viewBox="0 0 120 120" fill="none">
+    <defs>
+      <linearGradient id="spGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0F172A"/>
+        <stop offset="100%" stop-color="#2563EB"/>
+      </linearGradient>
+    </defs>
+    <rect width="120" height="120" rx="28" fill="url(#spGrad)"/>
+    <rect x="24" y="32" width="72" height="58" rx="12" stroke="#FFFFFF" stroke-width="5"/>
+    <path d="M44 32V24C44 20.6863 46.6863 18 50 18H70C73.3137 18 76 20.6863 76 24V32" stroke="#FFFFFF" stroke-width="5"/>
+    <circle cx="44" cy="48" r="4.5" fill="#60A5FA"/>
+    <circle cx="60" cy="48" r="4.5" fill="#FBBF24"/>
+    <circle cx="76" cy="48" r="4.5" fill="#34D399"/>
+    <path d="M44 69L55 80L78 57" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <h1>Daily Work Manager</h1>
+  <p>Work • Factory • Chiller • Checklist</p>
+</div>
+
+<!-- Top Navigation Bar (Direct Tabs, No Banner) -->
+<header class="topbar">
+  <button class="logo-btn" onclick="openInstallSheet()" title="Daily Work Manager — Install App">
+    <svg width="32" height="32" viewBox="0 0 120 120" fill="none">
+      <defs>
+        <linearGradient id="navGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0F172A"/>
+          <stop offset="100%" stop-color="#2563EB"/>
+        </linearGradient>
+      </defs>
+      <rect width="120" height="120" rx="28" fill="url(#navGrad)"/>
+      <rect x="24" y="32" width="72" height="58" rx="12" stroke="#FFFFFF" stroke-width="6"/>
+      <path d="M44 32V24C44 20.6863 46.6863 18 50 18H70C73.3137 18 76 20.6863 76 24V32" stroke="#FFFFFF" stroke-width="6"/>
+      <circle cx="44" cy="48" r="5" fill="#60A5FA"/>
+      <circle cx="60" cy="48" r="5" fill="#FBBF24"/>
+      <circle cx="76" cy="48" r="5" fill="#34D399"/>
+      <path d="M44 69L55 80L78 57" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <nav class="seg-tabs" id="topTabs"></nav>
+
+  <div class="top-actions">
+    <button class="icon-btn" onclick="toggleLang()" id="langBtn">हिं</button>
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Light / Dark"></button>
+    <button class="icon-btn" onclick="openBackupSheet()" title="Backup & Export">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+    <button class="icon-btn" onclick="openInstallSheet()" title="Install Phone App">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="app-main" id="app"></main>
+
+<!-- Mobile Bottom Tab Bar -->
+<nav class="bottom-bar" id="bottomTabs"></nav>
+
+<!-- Bottom Sheet Modal -->
+<div class="sheet-backdrop" id="sheetBackdrop" onclick="if(event.target===this) closeSheet()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div id="sheetContent"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ==================== ICONS (Uniform 1.75px stroke) ====================
+const IC = {
+  work: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+  factory: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>',
+  chiller: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+  check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  chev: '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+  sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+  moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  file: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  truck: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+  users: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  wallet: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+  shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  therm: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>',
+  zap: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  award: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+  tick: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+};
+
+// ==================== TRANSLATIONS ====================
+const T = {
+  en: {
+    work: "Work", factory: "Factory", chiller: "Chiller", checklist: "Checklist",
+    back: "Back", add: "+ Add", save: "Save", cancel: "Cancel", delete: "Delete",
+    activeTasks: "Active Tasks", p1Urgent: "P1 Urgent", complianceCases: "Compliance", surveys: "Surveys",
+    dailyCrates: "Daily Crates", receivables: "15-Day Dues", payroll: "Payroll", expenses: "Expenses",
+    milkToday: "Milk Today", bmcFill: "50kL BMC Fill", amulMargin: "15-Day Margin", labAlerts: "Lab Status"
+  },
+  hi: {
+    work: "कार्य", factory: "फैक्ट्री", chiller: "चिलर", checklist: "चेकलिस्ट",
+    back: "वापस", add: "+ जोड़ें", save: "सेव करें", cancel: "रद्द करें", delete: "हटाएं",
+    activeTasks: "सक्रिय कार्य", p1Urgent: "P1 अत्यावश्यक", complianceCases: "अनुपालन", surveys: "सर्वेक्षण",
+    dailyCrates: "दैनिक क्रेट", receivables: "15-दिन बकाया", payroll: "वेतन", expenses: "खर्च",
+    milkToday: "आज का दूध", bmcFill: "50kL टैंक", amulMargin: "15-दिन मार्जिन", labAlerts: "लैब स्थिति"
+  }
+};
+
+// ==================== DEFAULT DATA ====================
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const addDays = (d, n) => { const dt = new Date(d); dt.setDate(dt.getDate() + n); return dt.toISOString().slice(0, 10); };
+
+const WORK_MODULES = [
+  { id: "Online Applications", en: "Online Applications", hi: "ऑनलाइन आवेदन", sub: "New Reg, License, Site Plan, Renewal & Amendment", color: "#007AFF", icon: "file" },
+  { id: "Email & Dak", en: "Email & Dak", hi: "ई-मेल एवं डाक", sub: "Daily emails, govt orders & applications", color: "#5856D6", icon: "work" },
+  { id: "Factory Inspection", en: "Factory Inspection", hi: "कारखाना निरीक्षण", sub: "OSH&WC Code 2020 inspections", color: "#FF9500", icon: "shield" },
+  { id: "BOCW Inspection", en: "BOCW Inspection", hi: "BOCW निरीक्षण", sub: "Construction site safety & cess checks", color: "#FF3B30", icon: "alert" },
+  { id: "Compliance Tracker", en: "Compliance Tracker", hi: "अनुपालन ट्रैकर", sub: "1st/2nd/3rd Reminders & Compounding", color: "#AF52DE", icon: "clock" },
+  { id: "Unregistered Units", en: "Unregistered Units", hi: "अपंजीकृत कारखाने", sub: "Industrial area surveys (15–20/week)", color: "#30B0C7", icon: "search" },
+  { id: "VIP & References", en: "VIP & References", hi: "VIP एवं जनसुनवाई", sub: "External references, hearings & VIP visits", color: "#34C759", icon: "users" },
+  { id: "iGOT & Personal", en: "iGOT & Personal", hi: "iGOT एवं व्यक्तिगत", sub: "Karmayogi training & personal tasks", color: "#636366", icon: "award" }
+];
+
+const DAILY_SCHEDULE = [
+  { time: "10:00 – 10:30", en: "Emails & Dak Review", hi: "ई-मेल एवं प्राप्त पत्रों की जांच", desc: "Govt orders, urgent emails & senior officer instructions" },
+  { time: "10:30 – 11:30", en: "Labour Portal Processing", hi: "लेबर पोर्टल की जांच", desc: "New registration, license, site plan, renewal & amendment" },
+  { time: "11:30 – 12:00", en: "Pending Applications Review", hi: "लंबित प्रकरणों की समीक्षा", desc: "Objections, applicant documents & statutory deadlines" },
+  { time: "12:00 – 01:00", en: "Notices & Compliance Letters", hi: "पत्राचार एवं अनुपालन कार्य", desc: "Inspection reports, 1st/2nd/3rd reminders & compounding" },
+  { time: "01:00 – 02:00", en: "Field / Factory / BOCW Visit", hi: "निरीक्षण एवं फील्ड कार्य", desc: "Scheduled factory or construction site inspection" },
+  { time: "02:00 – 02:30", en: "Lunch Break", hi: "भोजनावकाश", desc: "Lunch & brief rest" },
+  { time: "02:30 – 04:00", en: "Inspections & Public Hearing", hi: "निरीक्षण / जनसुनवाई", desc: "Management meetings, references & visitor hearing" },
+  { time: "04:00 – 04:45", en: "Post-Inspection Reporting", hi: "अनुपालन एवं प्रशासनिक कार्य", desc: "Draft reports within 24–48 hrs of inspection" },
+  { time: "04:45 – 05:15", en: "iGOT Karmayogi Training", hi: "iGOT कर्मयोगी प्रशिक्षण", desc: "30-min daily online module & quiz" },
+  { time: "05:15 – 05:45", en: "Personal & Urgent References", hi: "लंबित एवं व्यक्तिगत कार्य", desc: "Urgent personal & senior references" },
+  { time: "05:45 – 06:00", en: "Next-Day Planning", hi: "अगले दिन की तैयारी", desc: "Closing checklist & tomorrow's P1–P4 priorities" }
+];
+
+const WEEKLY_PLAN = [
+  { day: 1, en: "Monday", hi: "सोमवार", focus: "Online Portal & Pending Cases", detail: "New licenses, registrations, renewals, site plans & amendments" },
+  { day: 2, en: "Tuesday", hi: "मंगलवार", focus: "Factory Inspections", detail: "Industrial zone visits (Sector 63, 65, 67, 68, 90–168)" },
+  { day: 3, en: "Wednesday", hi: "बुधवार", focus: "BOCW & Unregistered Survey", detail: "Construction sites + 15–20 unregistered unit surveys" },
+  { day: 4, en: "Thursday", hi: "गुरुवार", focus: "Inspection Compliance", detail: "1st, 2nd, 3rd reminders, compounding & prosecution" },
+  { day: 5, en: "Friday", hi: "शुक्रवार", focus: "OSH&WC Campaign & Weekly Review", detail: "Send 15-pt letters to 10–15 factories & review weekly metrics" },
+  { day: 6, en: "Saturday", hi: "शनिवार", focus: "Admin, Files & iGOT Review", detail: "Pending files, monthly reports, iGOT certificates & next week plan" }
+];
+
+const OSHWC_POINTS = [
+  "OSH&WC Code, 2020 एवं लागू नियमों के अंतर्गत प्रतिष्ठान का पंजीकरण।",
+  "कारखाने का साइट प्लान अनुमोदन एवं अद्यतन लाइसेंस।",
+  "कर्मचारियों का अद्यतन विवरण एवं उपस्थिति रिकॉर्ड।",
+  "कार्यस्थल पर मशीनों की सुरक्षा एवं गार्डिंग व्यवस्था।",
+  "Personal Protective Equipment (PPE) की उपलब्धता एवं उपयोग।",
+  "अग्नि सुरक्षा व्यवस्था एवं वैध Fire NOC।",
+  "प्राथमिक उपचार (First Aid) एवं आपातकालीन चिकित्सा व्यवस्था।",
+  "कर्मचारियों का सुरक्षा प्रशिक्षण एवं जागरुकता कार्यक्रम।",
+  "दुर्घटना रजिस्टर एवं दुर्घटनाओं की समयबद्ध रिपोर्टिंग।",
+  "कर्मचारियों का स्वास्थ्य परीक्षण एवं मेडिकल रिकॉर्ड।",
+  "कैंटीन, पेयजल, शौचालय एवं कल्याणकारी सुविधाएं।",
+  "ठेकेदार एवं संविदा श्रमिकों से संबंधित वैधानिक अनुपालन।",
+  "विद्युत सुरक्षा एवं मशीनरी का नियमित रखरखाव।",
+  "आपातकालीन निकास एवं Emergency Evacuation Plan।",
+  "लागू वार्षिक रिटर्न एवं अन्य वैधानिक अभिलेख।"
+];
+
+const BOCW_POINTS = [
+  "Registration of construction establishment under BOCW Act",
+  "Updated register of building & construction workers",
+  "PPE availability (Helmets, Safety Shoes, Harnesses, Gloves)",
+  "Working at height protection & safety nets",
+  "Scaffolding & working platform structural safety",
+  "Excavation & trench shoring safety",
+  "Electrical safety, ELCB/RCCB & insulated cabling",
+  "Cranes, hoists, lifts & lifting tackle certification",
+  "First Aid box, trained responder & emergency ambulance tie-up",
+  "Drinking water, toilets, rest shelter & crèche facilities",
+  "Contractor compliance & wage/muster roll records",
+  "BOCW Cess payment & statutory return compliance"
+];
+
+const CHECKLIST_ITEMS = [
+  // Part A: 12 Govt Office Items
+  { id: "c1", part: "A", en: "Checked all new official emails & dak", hi: "आज के सभी नए ई-मेल चेक किए" },
+  { id: "c2", part: "A", en: "Reviewed new Labour Portal applications", hi: "लेबर पोर्टल के सभी नए आवेदन देखे" },
+  { id: "c3", part: "A", en: "Processed pending registration & license cases", hi: "पंजीकरण एवं लाइसेंस के लंबित आवेदन देखे" },
+  { id: "c4", part: "A", en: "Reviewed site plans & license amendments", hi: "साइट प्लान एवं अमेंडमेंट की समीक्षा की" },
+  { id: "c5", part: "A", en: "Prepared inspection reports & letters (24–48h)", hi: "निरीक्षण के पत्र एवं रिपोर्ट तैयार किए" },
+  { id: "c6", part: "A", en: "Reviewed 1st, 2nd & 3rd compliance reminders", hi: "प्रथम, द्वितीय एवं तृतीय रिमाइंडर की समीक्षा की" },
+  { id: "c7", part: "A", en: "Reviewed BOCW inspections & compliance", hi: "BOCW निरीक्षण एवं अनुपालन की समीक्षा की" },
+  { id: "c8", part: "A", en: "Updated unregistered factories survey progress", hi: "अपंजीकृत कारखानों के सर्वेक्षण की समीक्षा की" },
+  { id: "c9", part: "A", en: "Logged VIP references & public hearings", hi: "प्राप्त बाहरी संदर्भ एवं जनसुनवाई देखी" },
+  { id: "c10", part: "A", en: "Completed 30-min iGOT Karmayogi module", hi: "iGOT कर्मयोगी प्रशिक्षण किया" },
+  { id: "c11", part: "A", en: "Planned tomorrow's inspections & meetings", hi: "अगले दिन के निरीक्षण एवं बैठक की तैयारी की" },
+  { id: "c12", part: "A", en: "Reviewed urgent personal tasks", hi: "व्यक्तिगत आवश्यक कार्यों की समीक्षा की" },
+  // Part B: 4 Madhab Bakery Items
+  { id: "c13", part: "B", en: "Verified daily bread production & raw material stock", hi: "दैनिक ब्रेड उत्पादन एवं कच्चे माल का मिलान" },
+  { id: "c14", part: "B", en: "Checked daily crate dispatch (300/600 rule)", hi: "दैनिक क्रेट बिक्री एवं 300/600 नियम जांच" },
+  { id: "c15", part: "B", en: "Updated 15-day dealer receivables & collections", hi: "15-दिन ग्राहक बकाया एवं वसूली अपडेट" },
+  { id: "c16", part: "B", en: "Checked retail crate-clearance letters & payroll", hi: "रिटेल क्रेट क्लियरेंस लेटर एवं वेतन जांच" },
+  // Part C: 4 Amul Chiller Items
+  { id: "c17", part: "C", en: "Logged Morning & Evening milk collection (Fat/SNF)", hi: "सुबह व शाम का दूध संग्रहण (Fat/SNF) दर्ज" },
+  { id: "c18", part: "C", en: "Verified 50kL BMC tank temp (<4°C) & agitators", hi: "50kL BMC टैंक तापमान (<4°C) जांच" },
+  { id: "c19", part: "C", en: "Logged Amul tanker dispatch & seal numbers", hi: "अमूल टैंकर डिस्पैच एवं सील नंबर दर्ज" },
+  { id: "c20", part: "C", en: "Checked DG diesel, compressor & 15-day Amul payout", hi: "DG डीजल, कंप्रेसर एवं 15-दिन अमूल भुगतान" }
+];
+
+const DEFAULT_STATE = {
+  lang: "en",
+  theme: "light",
+  workTasks: [
+    { id: "wt1", module: "Online Applications", title: "Approve Site Plan — Sector 63 Block B", priority: "P2", party: "Apex Polymers Pvt Ltd", received: todayStr(), due: addDays(todayStr(), 2), status: "In Progress", nextAction: "Verify fire exit drawings", disposal: "" },
+    { id: "wt2", module: "Factory Inspection", title: "Urgent Safety Check — Boiler Valve Alert", priority: "P1", party: "Shree Metal Works, Sec 67", received: todayStr(), due: todayStr(), status: "Pending", nextAction: "Spot inspection at 1:00 PM", disposal: "" },
+    { id: "wt3", module: "BOCW Inspection", title: "High-rise Scaffolding Audit", priority: "P3", party: "Metro Heights Site, Sec 137", received: todayStr(), due: addDays(todayStr(), 4), status: "Pending", nextAction: "Check harness & cess receipt", disposal: "" }
+  ],
+  compliance: [
+    { id: "cp1", factory: "Noida Packaging Works, Sec 65", inspDate: addDays(todayStr(), -18), defects: "Missing machine guards, expired Fire NOC", section: "OSH&WC Sec 6 & 23", letter1: addDays(todayStr(), -16), rem1: addDays(todayStr(), -6), rem2: "", rem3: "", status: "1st Reminder Sent", legal: "Pending", disposal: "" },
+    { id: "cp2", factory: "Global Garments, Sec 63 Block C", inspDate: addDays(todayStr(), -32), defects: "No First Aid register, PPE shortage", section: "OSH&WC Sec 24", letter1: addDays(todayStr(), -30), rem1: addDays(todayStr(), -20), rem2: addDays(todayStr(), -10), rem3: "", status: "2nd Reminder Sent", legal: "Warning Issued", disposal: "" }
+  ],
+  surveys: [
+    { id: "sv1", name: "Balaji Fabrication", address: "Bhojri Complex, Noida", owner: "Ramesh Verma", phone: "98110XXXXX", process: "Sheet Metal", workers: 24, regStatus: "Unregistered", licenseStatus: "None", planStatus: "Not Applied", law: "Factories / OSH&WC", action: "Notice issued for registration" }
+  ],
+  igot: [
+    { id: "ig1", module: "Workplace Safety & OSH&WC Code", date: todayStr(), mins: 30, status: "Completed", cert: "IGOT-2026-884" }
+  ],
+  bocwChecks: {},
+  oshwcChecks: OSHWC_POINTS.reduce((a, _, i) => (a[i] = true, a), {}),
+
+  // Factory (Madhab Bakery)
+  bakeryProd: [
+    { id: "bp1", date: todayStr(), normal: 420, brown: 140, fruite: 95, nano: 80, bread100: 60, flourKg: 540, sugarKg: 42, yeastKg: 9, wastage: 6 }
+  ],
+  bakeryCrates: [
+    { id: "bc1", date: todayStr(), staff: "Rajesh Kumar", district: "Unnao", kmFromCivil: 28, normal: 380, brown: 160, fruite: 90, nano: 55, bread100: 40 },
+    { id: "bc2", date: todayStr(), staff: "Suresh Yadav", district: "Raebareli", kmFromCivil: 36, normal: 290, brown: 110, fruite: 70, nano: 60, bread100: 35 }
+  ],
+  bakeryStaff: [
+    { id: "bs1", name: "Rajesh Kumar", role: "Field Marketing", district: "Unnao", baseSalary: 20000, fuelRate: 3.5, targetCrates: 600 },
+    { id: "bs2", name: "Suresh Yadav", role: "Field Marketing", district: "Raebareli", baseSalary: 20000, fuelRate: 3.5, targetCrates: 600 }
+  ],
+  bakeryReceivables: [
+    { id: "br1", dealer: "Shyam Traders, Purwa", bill: 52000, received: 22000, dueDate: addDays(todayStr(), 5) },
+    { id: "br2", dealer: "Maa Durga Agencies", bill: 78000, received: 30000, dueDate: addDays(todayStr(), 11) }
+  ],
+  bakeryClearance: [
+    { id: "bcl1", party: "Shyam Traders, Purwa", month: "Nov 2026", cratesHeld: 42, signedLetter: "Received", date: todayStr() },
+    { id: "bcl2", party: "Gupta Bakery Point", month: "Nov 2026", cratesHeld: 28, signedLetter: "Pending", date: "" }
+  ],
+  bakeryPayroll: [
+    { id: "bpr1", name: "Mahesh (Oven Master)", cycle: "Monthly", amount: 18500, advance: 2000, status: "Pending", date: todayStr() },
+    { id: "bpr2", name: "Raju & Team (Packing)", cycle: "Weekly", amount: 8400, advance: 0, status: "Paid", date: todayStr() }
+  ],
+  bakeryExpenses: [
+    { id: "bex1", date: todayStr(), category: "Electricity Bill", party: "UPPCL Commercial", amount: 24500, mode: "Bank" },
+    { id: "bex2", date: todayStr(), category: "Raw Material", party: "Kisan Flour Mill", amount: 48000, mode: "NEFT" }
+  ],
+  bakeryFleet: [
+    { id: "bfl1", vehicle: "UP-35-AT-4412", route: "Purwa – Unnao", driver: "Dinesh", cratesLoaded: 360, serviceDue: addDays(todayStr(), 14) },
+    { id: "bfl2", vehicle: "UP-33-BT-8821", route: "Lalganj – Raebareli", driver: "Pappu", cratesLoaded: 310, serviceDue: addDays(todayStr(), 22) }
+  ],
+
+  // Chiller (Amul Milk Chilling Plant)
+  chillerMilk: [
+    { id: "cm1", date: todayStr(), shift: "Morning", center: "Purwa MCC-01", liters: 8400, fat: 6.2, snf: 8.7, rate: 54 },
+    { id: "cm2", date: todayStr(), shift: "Morning", center: "Shahganj MCC-02", liters: 6800, fat: 5.9, snf: 8.5, rate: 52 },
+    { id: "cm3", date: todayStr(), shift: "Evening", center: "Lalganj MCC-03", liters: 5600, fat: 6.1, snf: 8.6, rate: 53 }
+  ],
+  chillerTanks: [
+    { id: "t1", name: "BMC Tank 1", capacity: 15000, level: 11200, temp: 3.4, agitator: true },
+    { id: "t2", name: "BMC Tank 2", capacity: 15000, level: 9600, temp: 3.6, agitator: true },
+    { id: "t3", name: "BMC Tank 3", capacity: 10000, level: 6400, temp: 3.8, agitator: false },
+    { id: "t4", name: "BMC Tank 4", capacity: 10000, level: 3200, temp: 4.1, agitator: false }
+  ],
+  chillerDispatch: [
+    { id: "cd1", date: todayStr(), tanker: "GJ-01-XX-7721", seal: "AMUL-90841", liters: 18500, fat: 6.1, snf: 8.6, dest: "Amul Dairy Plant" }
+  ],
+  chillerPayments: [
+    { id: "cpay1", cycle: "1–15 Nov 2026", amulInflow: 1480000, farmerPayout: 1315000, status: "Settled" },
+    { id: "cpay2", cycle: "16–30 Nov 2026", amulInflow: 1540000, farmerPayout: 1360000, status: "Due in 4 days" }
+  ],
+  chillerMCC: [
+    { id: "mcc1", name: "Purwa Central MCC", route: "Purwa (12 km)", farmers: 142, dailyAvg: 8200, status: "Active" },
+    { id: "mcc2", name: "Shahganj Rural MCC", route: "Shahganj (38 km)", farmers: 118, dailyAvg: 6700, status: "Active" },
+    { id: "mcc3", name: "Lalganj Feeder MCC", route: "Lalganj (29 km)", farmers: 96, dailyAvg: 5500, status: "Active" }
+  ],
+  chillerLab: [
+    { id: "cl1", date: todayStr(), center: "Purwa MCC-01", fat: 6.2, snf: 8.7, mbrt: "5.5 hrs", adulteration: "Negative", result: "Pass" },
+    { id: "cl2", date: todayStr(), center: "Shahganj MCC-02", fat: 5.9, snf: 8.5, mbrt: "4.8 hrs", adulteration: "Negative", result: "Pass" }
+  ],
+  chillerMaint: [
+    { id: "cmt1", date: todayStr(), item: "62.5 kVA DG Set", dieselL: 45, runHrs: 6.5, cost: 4200, notes: "Voltage fluctuation backup" },
+    { id: "cmt2", date: todayStr(), item: "Chiller Compressor #1", dieselL: 0, runHrs: 14, cost: 2800, notes: "Gas pressure & oil check OK" }
+  ],
+  chillerPayroll: [
+    { id: "cpr1", name: "Anil Kumar (Plant Operator)", cycle: "Monthly", amount: 16500, status: "Pending" },
+    { id: "cpr2", name: "Vikas (Lab Technician)", cycle: "Monthly", amount: 14000, status: "Pending" },
+    { id: "cpr3", name: "Loading Helpers (3)", cycle: "Weekly", amount: 6300, status: "Paid" }
+  ],
+
+  // Daily Checklist
+  checklistDone: {},
+  checklistNotes: "",
+  checklistHistory: []
+};
+
+// ==================== STATE & STORAGE ====================
+const STORAGE_KEY = "dwm_app_state_v3";
+let state = loadState();
+let nav = { tab: "work", sub: null, param: null };
+let deferredPrompt = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function t(key) { return (T[state.lang] && T[state.lang][key]) || T.en[key] || key; }
+function fmtINR(n) { return "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN"); }
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+// ==================== BAKERY CRATE RULE ENGINE ====================
+function calcCrateStats(row) {
+  const eligible = Number(row.normal || 0) + Number(row.brown || 0) + Number(row.fruite || 0);
+  const excluded = Number(row.nano || 0) + Number(row.bread100 || 0);
+  const total = eligible + excluded;
+  let adj = 0, status = "Baseline Met";
+  if (eligible < 300) {
+    adj = -(600 - eligible) * 2.20;
+    status = "Below 300 Min";
+  } else if (eligible < 600) {
+    adj = -(600 - eligible) * 2.20;
+    status = "Penalty (<600)";
+  } else if (eligible > 600) {
+    adj = (eligible - 600) * 3.00;
+    status = "Incentive (>600)";
+  } else {
+    adj = 0; status = "Target Exact (600)";
+  }
+  const fuel = Number(row.kmFromCivil || 0) * 3.5;
+  return { eligible, excluded, total, adj: Math.round(adj), fuel: Math.round(fuel), status };
+}
+
+// ==================== NAVIGATION ====================
+function goTab(tab) {
+  nav = { tab, sub: null, param: null };
+  render();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+function goSub(sub, param = null) {
+  nav.sub = sub; nav.param = param;
+  render();
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+function goBack() {
+  nav.sub = null; nav.param = null;
+  render();
+}
+
+function toggleLang() {
+  state.lang = state.lang === "en" ? "hi" : "en";
+  saveState(); render();
+}
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("metaThemeColor").setAttribute("content", state.theme === "dark" ? "#000000" : "#F2F2F7");
+  document.getElementById("themeBtn").innerHTML = state.theme === "dark" ? IC.sun : IC.moon;
+}
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  saveState(); applyTheme();
+}
+
+// ==================== RENDER SHELL ====================
+function renderBars() {
+  const tabs = [
+    { id: "work", label: t("work"), icon: IC.work },
+    { id: "factory", label: t("factory"), icon: IC.factory },
+    { id: "chiller", label: t("chiller"), icon: IC.chiller },
+    { id: "checklist", label: t("checklist"), icon: IC.check }
+  ];
+  document.getElementById("langBtn").textContent = state.lang === "en" ? "हिं" : "EN";
+  document.getElementById("topTabs").innerHTML = tabs.map(tb =>
+    `<button class="seg-tab ${nav.tab === tb.id ? 'active' : ''}" onclick="goTab('${tb.id}')">${tb.label}</button>`
+  ).join("");
+  document.getElementById("bottomTabs").innerHTML = tabs.map(tb =>
+    `<button class="bot-tab ${nav.tab === tb.id ? 'active' : ''}" onclick="goTab('${tb.id}')">${tb.icon}<span>${tb.label}</span></button>`
+  ).join("");
+}
+
+function render() {
+  renderBars();
+  const app = document.getElementById("app");
+  if (nav.tab === "work") app.innerHTML = nav.sub ? renderWorkSub() : renderWorkHome();
+  else if (nav.tab === "factory") app.innerHTML = nav.sub ? renderFactorySub() : renderFactoryHome();
+  else if (nav.tab === "chiller") app.innerHTML = nav.sub ? renderChillerSub() : renderChillerHome();
+  else app.innerHTML = renderChecklistHome();
+}
+
+function subHeader(title, rightBtnHtml = "") {
+  return `<div class="sub-header">
+    <button class="back-btn" onclick="goBack()">${IC.back} ${t("back")}</button>
+    <div class="sub-title">${title}</div>
+    <div>${rightBtnHtml}</div>
+  </div>`;
+}
+
+// ==================== 1. WORK WORKSPACE ====================
+function renderWorkHome() {
+  const active = state.workTasks.filter(x => x.status !== "Completed").length;
+  const p1 = state.workTasks.filter(x => x.priority === "P1" && x.status !== "Completed").length;
+  const openComp = state.compliance.filter(x => !x.disposal).length;
+  const surv = state.surveys.length;
+  const todayDay = new Date().getDay();
+  const wk = WEEKLY_PLAN.find(w => w.day === todayDay) || WEEKLY_PLAN[0];
+
+  return `
+    <div class="story-bar">
+      <button class="story-pill" onclick="goSub('tasks','ALL')"><span class="dot" style="background:var(--blue)"></span>All Tasks</button>
+      <button class="story-pill" onclick="goSub('compliance')"><span class="dot" style="background:var(--purple)"></span>7-Step Compliance</button>
+      <button class="story-pill" onclick="goSub('schedule')"><span class="dot" style="background:var(--orange)"></span>10–6 Schedule</button>
+      <button class="story-pill" onclick="goSub('oshwc')"><span class="dot" style="background:var(--green)"></span>OSH&WC Notice</button>
+      <button class="story-pill" onclick="goSub('bocw')"><span class="dot" style="background:var(--red)"></span>BOCW Check</button>
+      <button class="story-pill" onclick="goSub('surveys')"><span class="dot" style="background:var(--teal)"></span>Survey (${surv}/20)</button>
+      <button class="story-pill" onclick="goSub('igot')"><span class="dot" style="background:#636366"></span>iGOT Log</button>
+    </div>
+
+    <div class="kpi-grid">
+      <button class="kpi-card" onclick="goSub('tasks','ALL')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(0,122,255,0.12);color:var(--blue)">${IC.work}</div>${IC.chev}</div>
+        <div class="kpi-val num">${active}</div>
+        <div class="kpi-lbl">${t("activeTasks")}</div>
+      </button>
+      <button class="kpi-card" onclick="goSub('tasks','P1')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(255,59,48,0.12);color:var(--red)">${IC.alert}</div>${IC.chev}</div>
+        <div class="kpi-val num" style="color:var(--red)">${p1}</div>
+        <div class="kpi-lbl">${t("p1Urgent")}</div>
+      </button>
+      <button class="kpi-card" onclick="goSub('compliance')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(175,82,222,0.12);color:var(--purple)">${IC.clock}</div>${IC.chev}</div>
+        <div class="kpi-val num">${openComp}</div>
+        <div class="kpi-lbl">${t("complianceCases")}</div>
+      </button>
+      <button class="kpi-card" onclick="goSub('surveys')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(48,176,199,0.14);color:var(--teal)">${IC.search}</div>${IC.chev}</div>
+        <div class="kpi-val num">${surv}<span style="font-size:13px;color:var(--text-3)">/20</span></div>
+        <div class="kpi-lbl">${t("surveys")}</div>
+      </button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Today's Focus • ${state.lang==='hi'?wk.hi:wk.en}</span></div>
+    <div class="group-card">
+      <button class="list-row" onclick="goSub('weekly')">
+        <div class="squircle" style="background:rgba(255,149,0,0.14);color:var(--orange)">${IC.clock}</div>
+        <div class="row-body">
+          <div class="row-title">${wk.focus}</div>
+          <div class="row-sub">${wk.detail}</div>
+        </div>
+        <div class="row-meta"><span class="badge badge-orange">Weekly Plan</span>${IC.chev}</div>
+      </button>
+      <button class="list-row" onclick="goSub('schedule')">
+        <div class="squircle" style="background:rgba(0,122,255,0.12);color:var(--blue)">${IC.file}</div>
+        <div class="row-body">
+          <div class="row-title">Daily Time-Blocked Schedule (10:00 AM – 6:00 PM)</div>
+          <div class="row-sub">11 structured blocks: Portal → Inspections → iGOT → Planning</div>
+        </div>
+        <div class="row-meta">${IC.chev}</div>
+      </button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Priority Matrix (P1 – P4)</span></div>
+    <div class="group-card">
+      ${[
+        { p: "P1", lbl: "P1 — Urgent", sub: "Accidents, severe safety hazards, court/govt deadlines", cls: "badge-red" },
+        { p: "P2", lbl: "P2 — Time-Bound", sub: "Labour portal, licenses, renewals, site plans, official letters", cls: "badge-orange" },
+        { p: "P3", lbl: "P3 — Planned", sub: "Factory & BOCW inspections, surveys, reminders", cls: "badge-blue" },
+        { p: "P4", lbl: "P4 — General", sub: "iGOT Karmayogi, personal tasks, routine reviews", cls: "" }
+      ].map(x => {
+        const cnt = state.workTasks.filter(tk => tk.priority === x.p && tk.status !== "Completed").length;
+        return `<button class="list-row" onclick="goSub('tasks','${x.p}')">
+          <div class="row-body"><div class="row-title">${x.lbl}</div><div class="row-sub">${x.sub}</div></div>
+          <div class="row-meta"><span class="badge ${x.cls} num">${cnt}</span>${IC.chev}</div>
+        </button>`;
+      }).join("")}
+    </div>
+
+    <div class="sec-head"><span class="sec-title">8-Module Central Office Tracker</span></div>
+    <div class="group-card">
+      ${WORK_MODULES.map(m => {
+        const cnt = state.workTasks.filter(tk => tk.module === m.id && tk.status !== "Completed").length;
+        return `<button class="list-row" onclick="goSub('module','${m.id}')">
+          <div class="squircle" style="background:${m.color}1F;color:${m.color}">${IC[m.icon]}</div>
+          <div class="row-body">
+            <div class="row-title">${state.lang === "hi" ? m.hi : m.en}</div>
+            <div class="row-sub">${m.sub}</div>
+          </div>
+          <div class="row-meta"><span class="badge num">${cnt}</span>${IC.chev}</div>
+        </button>`;
+      }).join("")}
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Field Tools & Registers</span></div>
+    <div class="group-card">
+      <button class="list-row" onclick="goSub('compliance')">
+        <div class="squircle" style="background:rgba(175,82,222,0.14);color:var(--purple)">${IC.shield}</div>
+        <div class="row-body"><div class="row-title">7-Step Inspection-to-Compliance Register</div><div class="row-sub">11 columns • 1st/2nd/3rd Reminders & Compounding</div></div>
+        <div class="row-meta"><span class="badge badge-blue num">${state.compliance.length}</span>${IC.chev}</div>
+      </button>
+      <button class="list-row" onclick="goSub('surveys')">
+        <div class="squircle" style="background:rgba(48,176,199,0.14);color:var(--teal)">${IC.search}</div>
+        <div class="row-body"><div class="row-title">Unregistered Units Survey (11 Fields)</div><div class="row-sub">Weekly target: 15–20 industrial establishments</div></div>
+        <div class="row-meta"><span class="badge num">${surv}</span>${IC.chev}</div>
+      </button>
+      <button class="list-row" onclick="goSub('oshwc')">
+        <div class="squircle" style="background:rgba(52,199,89,0.14);color:var(--green)">${IC.file}</div>
+        <div class="row-body"><div class="row-title">15-Point OSH&WC Code 2020 Hindi Notice</div><div class="row-sub">Select compliance points & copy/print official notice</div></div>
+        <div class="row-meta">${IC.chev}</div>
+      </button>
+      <button class="list-row" onclick="goSub('bocw')">
+        <div class="squircle" style="background:rgba(255,59,48,0.14);color:var(--red)">${IC.alert}</div>
+        <div class="row-body"><div class="row-title">12-Point BOCW Construction Site Checklist</div><div class="row-sub">Height safety, scaffolding, PPE, cess & welfare checks</div></div>
+        <div class="row-meta">${IC.chev}</div>
+      </button>
+      <button class="list-row" onclick="goSub('igot')">
+        <div class="squircle" style="background:rgba(99,99,102,0.14);color:var(--text-2)">${IC.award}</div>
+        <div class="row-body"><div class="row-title">iGOT Karmayogi Training Log</div><div class="row-sub">Daily 30-min modules & certificate tracking</div></div>
+        <div class="row-meta"><span class="badge num">${state.igot.length}</span>${IC.chev}</div>
+      </button>
+    </div>
+  `;
+}
+
+function renderWorkSub() {
+  if (nav.sub === "tasks" || nav.sub === "module") {
+    const filter = nav.param || "ALL";
+    const isMod = nav.sub === "module";
+    const list = state.workTasks.filter(x => {
+      if (filter === "ALL") return true;
+      return isMod ? x.module === filter : x.priority === filter;
+    });
+    return subHeader(isMod ? filter : `Tasks (${filter})`, `<button class="primary-btn" onclick="openAddWorkTask('${isMod ? filter : ''}')">${t("add")}</button>`) +
+      `<div class="chip-row">
+        ${["ALL","P1","P2","P3","P4"].map(p => `<button class="chip ${(!isMod && filter===p)?'active':''}" onclick="goSub('tasks','${p}')">${p}</button>`).join("")}
+      </div>
+      <div class="group-card">
+        ${list.length ? list.map(tk => `
+          <div class="list-row" style="cursor:default">
+            <div class="row-body">
+              <div class="row-title">${tk.title}</div>
+              <div class="row-sub">${tk.module} • ${tk.party || "-"} • Due: ${tk.due || "-"}</div>
+              <div class="row-sub">Next: ${tk.nextAction || "-"}</div>
+            </div>
+            <div class="row-meta">
+              <span class="badge ${tk.priority==='P1'?'badge-red':tk.priority==='P2'?'badge-orange':'badge-blue'}">${tk.priority}</span>
+              <button class="ghost-btn" onclick="cycleTaskStatus('${tk.id}')">${tk.status}</button>
+              <button class="danger-btn" onclick="delItem('workTasks','${tk.id}')">×</button>
+            </div>
+          </div>
+        `).join("") : `<div class="panel" style="margin:0;border:none;color:var(--text-3)">No tasks here yet. Tap + Add to create one.</div>`}
+      </div>`;
+  }
+
+  if (nav.sub === "schedule") {
+    return subHeader("Daily Schedule (10–6)") + `<div class="group-card">${
+      DAILY_SCHEDULE.map(s => `<div class="list-row" style="cursor:default">
+        <div class="badge badge-blue num">${s.time}</div>
+        <div class="row-body">
+          <div class="row-title">${state.lang==='hi'?s.hi:s.en}</div>
+          <div class="row-sub">${s.desc}</div>
+        </div>
+      </div>`).join("")
+    }</div>`;
+  }
+
+  if (nav.sub === "weekly") {
+    const td = new Date().getDay();
+    return subHeader("Weekly Action Plan") + `<div class="group-card">${
+      WEEKLY_PLAN.map(w => `<div class="list-row" style="cursor:default;${w.day===td?'background:rgba(0,122,255,0.06)':''}">
+        <div class="badge ${w.day===td?'badge-blue':''}">${state.lang==='hi'?w.hi:w.en}</div>
+        <div class="row-body">
+          <div class="row-title">${w.focus}</div>
+          <div class="row-sub">${w.detail}</div>
+        </div>
+      </div>`).join("")
+    }</div>`;
+  }
+
+  if (nav.sub === "compliance") {
+    return subHeader("7-Step Compliance Register", `<button class="primary-btn" onclick="openAddCompliance()">${t("add")}</button>`) +
+      state.compliance.map(c => `
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div>
+              <div style="font-weight:700;font-size:15px">${c.factory}</div>
+              <div style="font-size:12px;color:var(--text-2);margin-top:2px">Inspected: ${c.inspDate} • ${c.section}</div>
+              <div style="font-size:12px;color:var(--text-2);margin-top:2px">Defects: ${c.defects}</div>
+            </div>
+            <span class="badge ${c.disposal?'badge-green':'badge-orange'}">${c.disposal ? 'Closed' : c.status}</span>
+          </div>
+          <div class="table-wrap" style="margin-top:10px">
+            <table>
+              <tr><th>1st Letter</th><th>Rem 1</th><th>Rem 2</th><th>Rem 3</th><th>Legal</th><th>Closed</th></tr>
+              <tr class="num">
+                <td>${c.letter1||'-'}</td><td>${c.rem1||'-'}</td><td>${c.rem2||'-'}</td>
+                <td>${c.rem3||'-'}</td><td>${c.legal||'-'}</td><td>${c.disposal||'-'}</td>
+              </tr>
+            </table>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            ${!c.disposal ? `<button class="primary-btn" onclick="advanceCompliance('${c.id}')">Stamp Next Step →</button>` : ""}
+            <button class="danger-btn" onclick="delItem('compliance','${c.id}')">${t("delete")}</button>
+          </div>
+        </div>
+      `).join("");
+  }
+
+  if (nav.sub === "surveys") {
+    return subHeader(`Unregistered Surveys (${state.surveys.length}/20)`, `<button class="primary-btn" onclick="openAddSurvey()">${t("add")}</button>`) +
+      `<div class="group-card">${state.surveys.map(s => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${s.name} <span class="badge num">${s.workers} workers</span></div>
+            <div class="row-sub">${s.address} • ${s.owner} (${s.phone})</div>
+            <div class="row-sub">${s.process} • Reg: ${s.regStatus} • Action: ${s.action}</div>
+          </div>
+          <button class="danger-btn" onclick="delItem('surveys','${s.id}')">×</button>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "oshwc") {
+    const selected = OSHWC_POINTS.filter((_, i) => state.oshwcChecks[i]);
+    const noticeText = `कार्यालय सहायक निदेशक कारखाना, नोएडा क्षेत्र\nदिनांक: ${todayStr()}\n\nविषय: OSH&WC Code, 2020 के अंतर्गत व्यावसायिक सुरक्षा, स्वास्थ्य एवं कार्य दशा अनुपालन प्रस्तुत करने के संबंध में।\n\nमहोदय,\nकृपया अपने कारखाने में निम्नलिखित बिंदुओं पर अद्यतन अनुपालन आख्या एवं साक्ष्य 15 दिवस के भीतर प्रस्तुत करें:\n\n${selected.map((p, idx) => `${idx+1}. ${p}`).join("\n")}\n\nभवदीय,\nसहायक निदेशक कारखाना, नोएडा क्षेत्र`;
+    return subHeader("15-Pt OSH&WC Notice", `<button class="primary-btn" onclick="copyNotice()">Copy Notice</button>`) +
+      `<div class="group-card" style="margin-bottom:12px">${OSHWC_POINTS.map((p, i) => `
+        <div class="check-item ${state.oshwcChecks[i]?'done':''}" onclick="toggleOshwc(${i})">
+          <div class="check-box">${state.oshwcChecks[i]?IC.tick:''}</div>
+          <div style="font-size:13px">${i+1}. ${p}</div>
+        </div>
+      `).join("")}</div>
+      <div class="panel">
+        <div style="font-weight:700;margin-bottom:8px">Generated Hindi Compliance Notice</div>
+        <div class="notice-box" id="oshwcNoticeBox">${noticeText}</div>
+      </div>`;
+  }
+
+  if (nav.sub === "bocw") {
+    const done = BOCW_POINTS.filter((_, i) => state.bocwChecks[i]).length;
+    return subHeader(`BOCW Checklist (${done}/12)`, `<button class="ghost-btn" onclick="resetBocw()">Reset</button>`) +
+      `<div class="group-card">${BOCW_POINTS.map((p, i) => `
+        <div class="check-item ${state.bocwChecks[i]?'done':''}" onclick="toggleBocw(${i})">
+          <div class="check-box">${state.bocwChecks[i]?IC.tick:''}</div>
+          <div class="check-text" style="font-size:14px">${i+1}. ${p}</div>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "igot") {
+    return subHeader("iGOT Karmayogi Log", `<button class="primary-btn" onclick="openAddIgot()">${t("add")}</button>`) +
+      `<div class="group-card">${state.igot.map(g => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${g.module}</div>
+            <div class="row-sub">${g.date} • ${g.mins} mins • Cert: ${g.cert || "-"}</div>
+          </div>
+          <span class="badge badge-green">${g.status}</span>
+          <button class="danger-btn" onclick="delItem('igot','${g.id}')">×</button>
+        </div>
+      `).join("")}</div>`;
+  }
+  return "";
+}
+
+// ==================== 2. FACTORY WORKSPACE (MADHAB BAKERY) ====================
+function renderFactoryHome() {
+  const todayCrates = state.bakeryCrates.reduce((s, r) => s + calcCrateStats(r).total, 0);
+  const dues = state.bakeryReceivables.reduce((s, r) => s + Math.max(0, Number(r.bill) - Number(r.received)), 0);
+  const payPending = state.bakeryPayroll.filter(p => p.status !== "Paid").reduce((s, p) => s + Number(p.amount) - Number(p.advance || 0), 0);
+  const expTotal = state.bakeryExpenses.reduce((s, e) => s + Number(e.amount), 0);
+  const pendingClear = state.bakeryClearance.filter(c => c.signedLetter !== "Received").length;
+
+  return `
+    <div class="story-bar">
+      <button class="story-pill" onclick="goSub('crates')"><span class="dot" style="background:var(--orange)"></span>300/600 Crate Engine</button>
+      <button class="story-pill" onclick="goSub('production')"><span class="dot" style="background:var(--blue)"></span>Bread Production</button>
+      <button class="story-pill" onclick="goSub('receivables')"><span class="dot" style="background:var(--green)"></span>15-Day Collection</button>
+      <button class="story-pill" onclick="goSub('clearance')"><span class="dot" style="background:var(--red)"></span>Clearance (${pendingClear})</button>
+      <button class="story-pill" onclick="goSub('staff')"><span class="dot" style="background:var(--indigo)"></span>Civil Lines Fuel</button>
+    </div>
+
+    <div class="kpi-grid">
+      <button class="kpi-card" onclick="goSub('crates')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(255,149,0,0.14);color:var(--orange)">${IC.factory}</div>${IC.chev}</div>
+        <div class="kpi-val num">${todayCrates}</div>
+        <div class="kpi-lbl">${t("dailyCrates")}</div>
+      </button>
+      <button class="kpi-card" onclick="goSub('receivables')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(52,199,89,0.14);color:var(--green)">${IC.wallet}</div>${IC.chev}</div>
+        <div class="kpi-val num">${fmtINR(dues)}</div>
+        <div class="kpi-lbl">${t("receivables")}</div>
+      </button>
+      <button class="kpi-card" onclick="goSub('payroll')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(88,86,214,0.14);color:var(--indigo)">${IC.users}</div>${IC.chev}</div>
+        <div class="kpi-val num">${fmtINR(payPending)}</div>
+        <div class="kpi-lbl">${t("payroll")} Due</div>
+      </button>
+      <button class="kpi-card" onclick="goSub('expenses')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(255,59,48,0.14);color:var(--red)">${IC.zap}</div>${IC.chev}</div>
+        <div class="kpi-val num">${fmtINR(expTotal)}</div>
+        <div class="kpi-lbl">${t("expenses")}</div>
+      </button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Madhab Bakery Unit — 8 Interactive Modules</span></div>
+    <div class="group-card">
+      ${[
+        { id: "production", title: "Daily Production & Raw Material Log", sub: "Normal, Brown, Fruite Gattu, नैनो बंद, 100g • Flour/Sugar/Yeast", color: "#007AFF", icon: "factory", badge: state.bakeryProd.length + " logs" },
+        { id: "crates", title: "Crate Sales & 300/600 Incentive Engine", sub: "300 min • -₹2.20 (<600) • +₹3.00 (>600) • Excl. नैनो बंद & 100g", color: "#FF9500", icon: "award", badge: todayCrates + " crates" },
+        { id: "staff", title: "Field Staff & Civil Lines Fuel Calculator", sub: "₹20,000 base + km measured strictly from District Civil Lines", color: "#5856D6", icon: "users", badge: state.bakeryStaff.length + " staff" },
+        { id: "receivables", title: "15-Day Customer Receivables & Calendar", sub: "Dealer-wise bills, partial payments & 15-day due dates", color: "#34C759", icon: "wallet", badge: fmtINR(dues) },
+        { id: "clearance", title: "Monthly Signed Retail Crate-Clearance", sub: "Mandatory signed clearance letters from retail parties", color: "#FF3B30", icon: "file", badge: pendingClear + " pending" },
+        { id: "payroll", title: "Weekly & Monthly Payroll Manager", sub: "Separate weekly/monthly wage cycles & advance tracking", color: "#AF52DE", icon: "users", badge: fmtINR(payPending) },
+        { id: "expenses", title: "Factory Expenses & Utility Bills", sub: "Electricity bills, diesel, maintenance, raw material & govt fees", color: "#30B0C7", icon: "zap", badge: fmtINR(expTotal) },
+        { id: "fleet", title: "Vehicle Fleet & Dispatch Log", sub: "Delivery vans, routes, crate loads & service reminders", color: "#636366", icon: "truck", badge: state.bakeryFleet.length + " vans" }
+      ].map(m => `
+        <button class="list-row" onclick="goSub('${m.id}')">
+          <div class="squircle" style="background:${m.color}1F;color:${m.color}">${IC[m.icon]}</div>
+          <div class="row-body"><div class="row-title">${m.title}</div><div class="row-sub">${m.sub}</div></div>
+          <div class="row-meta"><span class="badge num">${m.badge}</span>${IC.chev}</div>
+        </button>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderFactorySub() {
+  if (nav.sub === "production") {
+    return subHeader("Daily Bread Production", `<button class="primary-btn" onclick="openAddBakeryProd()">${t("add")}</button>`) +
+      state.bakeryProd.map(p => `
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${p.date}</strong>
+            <button class="danger-btn" onclick="delItem('bakeryProd','${p.id}')">×</button>
+          </div>
+          <div class="table-wrap" style="margin-top:8px">
+            <table>
+              <tr><th>Normal</th><th>Brown</th><th>Fruite Gattu</th><th>नैनो बंद</th><th>100g</th><th>Flour(kg)</th><th>Waste</th></tr>
+              <tr class="num"><td>${p.normal}</td><td>${p.brown}</td><td>${p.fruite}</td><td>${p.nano}</td><td>${p.bread100}</td><td>${p.flourKg}</td><td>${p.wastage}</td></tr>
+            </table>
+          </div>
+        </div>
+      `).join("");
+  }
+
+  if (nav.sub === "crates") {
+    return subHeader("Crate Sales & Incentive Engine", `<button class="primary-btn" onclick="openAddCrate()">${t("add")}</button>`) +
+      `<div class="panel" style="font-size:12px;color:var(--text-2)">
+        <strong>Rules Applied Automatically:</strong> Baseline 300 crates/day • Below 600 crates = <strong>-₹2.20/crate deduction</strong> • Above 600 crates = <strong>+₹3.00/crate bonus</strong> • <em>नैनो बंद & 100g Bread excluded from eligible crates</em> • Fuel calculated strictly from Civil Lines.
+      </div>` +
+      state.bakeryCrates.map(r => {
+        const st = calcCrateStats(r);
+        return `<div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div><strong>${r.staff}</strong> <span style="font-size:12px;color:var(--text-2)">(${r.district} • ${r.date})</span></div>
+            <span class="badge ${st.adj>=0?'badge-green':'badge-red'} num">${st.adj>=0?'+':''}${fmtINR(st.adj)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:6px" class="num">
+            Eligible: <strong>${st.eligible}</strong> (Normal ${r.normal}, Brown ${r.brown}, Fruite ${r.fruite}) • Excluded: ${st.excluded} (नैनो ${r.nano}, 100g ${r.bread100})
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px">
+            <span>Civil Lines Distance: <strong>${r.kmFromCivil} km</strong> → Fuel: <strong>${fmtINR(st.fuel)}</strong> • ${st.status}</span>
+            <button class="danger-btn" onclick="delItem('bakeryCrates','${r.id}')">×</button>
+          </div>
+        </div>`;
+      }).join("");
+  }
+
+  if (nav.sub === "staff") {
+    return subHeader("Field Staff & Civil Lines Fuel", `<button class="primary-btn" onclick="openAddBakeryStaff()">${t("add")}</button>`) +
+      `<div class="group-card">${state.bakeryStaff.map(s => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${s.name} <span class="badge">${s.district}</span></div>
+            <div class="row-sub">Base: ${fmtINR(s.baseSalary)} • Target: ${s.targetCrates} crates • Fuel: ₹${s.fuelRate}/km from Civil Lines</div>
+          </div>
+          <button class="danger-btn" onclick="delItem('bakeryStaff','${s.id}')">×</button>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "receivables") {
+    return subHeader("15-Day Customer Receivables", `<button class="primary-btn" onclick="openAddReceivable()">${t("add")}</button>`) +
+      `<div class="group-card">${state.bakeryReceivables.map(r => {
+        const bal = Math.max(0, Number(r.bill) - Number(r.received));
+        return `<div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${r.dealer}</div>
+            <div class="row-sub num">Bill: ${fmtINR(r.bill)} • Recd: ${fmtINR(r.received)} • Due: ${r.dueDate}</div>
+          </div>
+          <div class="row-meta">
+            <span class="badge ${bal>0?'badge-orange':'badge-green'} num">${bal>0?fmtINR(bal):'Cleared'}</span>
+            ${bal>0?`<button class="ghost-btn" onclick="recordReceipt('${r.id}')">+ Pay</button>`:''}
+            <button class="danger-btn" onclick="delItem('bakeryReceivables','${r.id}')">×</button>
+          </div>
+        </div>`;
+      }).join("")}</div>`;
+  }
+
+  if (nav.sub === "clearance") {
+    return subHeader("Retail Crate-Clearance Register", `<button class="primary-btn" onclick="openAddClearance()">${t("add")}</button>`) +
+      `<div class="group-card">${state.bakeryClearance.map(c => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${c.party}</div>
+            <div class="row-sub">${c.month} • Crates Held: ${c.cratesHeld} • Signed: ${c.date || 'Not yet'}</div>
+          </div>
+          <div class="row-meta">
+            <button class="ghost-btn" onclick="toggleClearance('${c.id}')">${c.signedLetter}</button>
+            <button class="danger-btn" onclick="delItem('bakeryClearance','${c.id}')">×</button>
+          </div>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "payroll") {
+    return subHeader("Bakery Payroll (Weekly & Monthly)", `<button class="primary-btn" onclick="openAddBakeryPayroll()">${t("add")}</button>`) +
+      `<div class="group-card">${state.bakeryPayroll.map(p => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${p.name} <span class="badge">${p.cycle}</span></div>
+            <div class="row-sub num">Gross: ${fmtINR(p.amount)} • Adv: ${fmtINR(p.advance||0)} • Net: ${fmtINR(p.amount-(p.advance||0))}</div>
+          </div>
+          <div class="row-meta">
+            <button class="ghost-btn" onclick="togglePayStatus('bakeryPayroll','${p.id}')">${p.status}</button>
+            <button class="danger-btn" onclick="delItem('bakeryPayroll','${p.id}')">×</button>
+          </div>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "expenses") {
+    return subHeader("Factory Expenses & Bills", `<button class="primary-btn" onclick="openAddExpense()">${t("add")}</button>`) +
+      `<div class="group-card">${state.bakeryExpenses.map(e => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${e.category} — ${e.party}</div>
+            <div class="row-sub">${e.date} • Mode: ${e.mode}</div>
+          </div>
+          <div class="row-meta">
+            <span class="badge badge-red num">${fmtINR(e.amount)}</span>
+            <button class="danger-btn" onclick="delItem('bakeryExpenses','${e.id}')">×</button>
+          </div>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "fleet") {
+    return subHeader("Vehicle Fleet & Dispatch", `<button class="primary-btn" onclick="openAddFleet()">${t("add")}</button>`) +
+      `<div class="group-card">${state.bakeryFleet.map(f => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${f.vehicle} — ${f.route}</div>
+            <div class="row-sub">Driver: ${f.driver} • Load: ${f.cratesLoaded} crates • Service: ${f.serviceDue}</div>
+          </div>
+          <button class="danger-btn" onclick="delItem('bakeryFleet','${f.id}')">×</button>
+        </div>
+      `).join("")}</div>`;
+  }
+  return "";
+}
+
+// ==================== 3. CHILLER WORKSPACE (AMUL PLANT) ====================
+function renderChillerHome() {
+  const milkToday = state.chillerMilk.reduce((s, m) => s + Number(m.liters), 0);
+  const bmcLevel = state.chillerTanks.reduce((s, tk) => s + Number(tk.level), 0);
+  const bmcPct = Math.round((bmcLevel / 50000) * 100);
+  const latestPay = state.chillerPayments[state.chillerPayments.length - 1] || { amulInflow: 0, farmerPayout: 0 };
+  const margin = Number(latestPay.amulInflow) - Number(latestPay.farmerPayout);
+  const labAlerts = state.chillerLab.filter(l => l.result !== "Pass").length;
+
+  return `
+    <div class="story-bar">
+      <button class="story-pill" onclick="goSub('tanks')"><span class="dot" style="background:var(--teal)"></span>50kL BMC Tanks (${bmcPct}%)</button>
+      <button class="story-pill" onclick="goSub('milk')"><span class="dot" style="background:var(--blue)"></span>Milk Reception</button>
+      <button class="story-pill" onclick="goSub('dispatch')"><span class="dot" style="background:var(--indigo)"></span>Amul Tanker</button>
+      <button class="story-pill" onclick="goSub('payments')"><span class="dot" style="background:var(--green)"></span>15-Day Margin</button>
+      <button class="story-pill" onclick="goSub('lab')"><span class="dot" style="background:var(--orange)"></span>Quality Lab</button>
+    </div>
+
+    <div class="kpi-grid">
+      <button class="kpi-card" onclick="goSub('milk')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(0,122,255,0.12);color:var(--blue)">${IC.chiller}</div>${IC.chev}</div>
+        <div class="kpi-val num">${milkToday.toLocaleString("en-IN")} L</div>
+        <div class="kpi-lbl">${t("milkToday")}</div>
+      </button>
+      <button class="kpi-card" onclick="goSub('tanks')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(48,176,199,0.14);color:var(--teal)">${IC.therm}</div>${IC.chev}</div>
+        <div class="kpi-val num">${bmcPct}%</div>
+        <div class="kpi-lbl">${t("bmcFill")} (${(bmcLevel/1000).toFixed(1)}kL)</div>
+      </button>
+      <button class="kpi-card" onclick="goSub('payments')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(52,199,89,0.14);color:var(--green)">${IC.wallet}</div>${IC.chev}</div>
+        <div class="kpi-val num">${fmtINR(margin)}</div>
+        <div class="kpi-lbl">${t("amulMargin")}</div>
+      </button>
+      <button class="kpi-card" onclick="goSub('lab')">
+        <div class="kpi-top"><div class="squircle" style="background:rgba(255,149,0,0.14);color:var(--orange)">${IC.shield}</div>${IC.chev}</div>
+        <div class="kpi-val num" style="color:${labAlerts?'var(--red)':'var(--green)'}">${labAlerts ? labAlerts + ' Alert' : 'All Pass'}</div>
+        <div class="kpi-lbl">${t("labAlerts")}</div>
+      </button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Amul Chilling Plant (Purwa • Shahganj) — 8 Modules</span></div>
+    <div class="group-card">
+      ${[
+        { id: "milk", title: "Daily Milk Reception (Morning & Evening)", sub: "Center-wise liters, Fat %, SNF % & rate across Purwa/Shahganj/Lalganj", color: "#007AFF", icon: "chiller", badge: milkToday.toLocaleString("en-IN") + " L" },
+        { id: "tanks", title: "50kL BMC Tank & Temperature Monitor", sub: "Interactive fill/empty controls, °C alerts & agitator switches", color: "#30B0C7", icon: "therm", badge: bmcPct + "% full" },
+        { id: "dispatch", title: "Amul Tanker Dispatch & Gate Pass Log", sub: "Insulated tanker numbers, seal IDs, dispatch Fat/SNF & liters", color: "#5856D6", icon: "truck", badge: state.chillerDispatch.length + " trips" },
+        { id: "payments", title: "15-Day Amul Payment Cycle & Margin", sub: "Reconcile 15-day Amul billing inflows vs. farmer payouts", color: "#34C759", icon: "wallet", badge: fmtINR(margin) },
+        { id: "mcc", title: "Village Collection Centers (50 km Radius)", sub: "MCC performance, active farmers & route volumes", color: "#FF9500", icon: "search", badge: state.chillerMCC.length + " MCCs" },
+        { id: "lab", title: "Quality Lab (Fat, SNF, MBRT & Adulteration)", sub: "Sample test records with instant pass/alert indicators", color: "#FF3B30", icon: "shield", badge: state.chillerLab.length + " tests" },
+        { id: "maint", title: "DG Set Diesel, Power & Compressor Log", sub: "Generator run hours, diesel stock & compressor servicing", color: "#AF52DE", icon: "zap", badge: state.chillerMaint.length + " logs" },
+        { id: "cpayroll", title: "Chiller Plant Staff Payroll", sub: "Operators, lab technicians & weekly helpers", color: "#636366", icon: "users", badge: state.chillerPayroll.length + " staff" }
+      ].map(m => `
+        <button class="list-row" onclick="goSub('${m.id}')">
+          <div class="squircle" style="background:${m.color}1F;color:${m.color}">${IC[m.icon]}</div>
+          <div class="row-body"><div class="row-title">${m.title}</div><div class="row-sub">${m.sub}</div></div>
+          <div class="row-meta"><span class="badge num">${m.badge}</span>${IC.chev}</div>
+        </button>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderChillerSub() {
+  if (nav.sub === "milk") {
+    return subHeader("Daily Milk Reception", `<button class="primary-btn" onclick="openAddMilk()">${t("add")}</button>`) +
+      `<div class="group-card">${state.chillerMilk.map(m => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${m.center} <span class="badge badge-blue">${m.shift}</span></div>
+            <div class="row-sub num">${m.date} • Fat ${m.fat}% • SNF ${m.snf}% • ₹${m.rate}/L = ${fmtINR(m.liters * m.rate)}</div>
+          </div>
+          <div class="row-meta">
+            <span class="badge badge-green num">${Number(m.liters).toLocaleString("en-IN")} L</span>
+            <button class="danger-btn" onclick="delItem('chillerMilk','${m.id}')">×</button>
+          </div>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "tanks") {
+    const total = state.chillerTanks.reduce((s, x) => s + x.level, 0);
+    return subHeader(`50kL BMC Tanks (${(total/1000).toFixed(1)}kL)`) +
+      state.chillerTanks.map(tk => {
+        const pct = Math.min(100, Math.round((tk.level / tk.capacity) * 100));
+        const warm = tk.temp > 4.0;
+        return `<div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${tk.name} <span style="font-weight:500;color:var(--text-2)" class="num">(${tk.level.toLocaleString("en-IN")} / ${tk.capacity.toLocaleString("en-IN")} L)</span></strong>
+            <span class="badge ${warm?'badge-red':'badge-green'} num">${tk.temp.toFixed(1)}°C</span>
+          </div>
+          <div class="tank-bar"><div class="tank-fill" style="width:${pct}%"></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button class="ghost-btn" onclick="adjTank('${tk.id}', 1000)">+1,000 L</button>
+            <button class="ghost-btn" onclick="adjTank('${tk.id}', -1000)">-1,000 L</button>
+            <button class="ghost-btn" onclick="adjTemp('${tk.id}', -0.2)">Cool -0.2°C</button>
+            <button class="ghost-btn" onclick="adjTemp('${tk.id}', 0.2)">+0.2°C</button>
+            <button class="${tk.agitator?'primary-btn':'ghost-btn'}" onclick="toggleAgitator('${tk.id}')">Agitator: ${tk.agitator?'ON':'OFF'}</button>
+          </div>
+        </div>`;
+      }).join("");
+  }
+
+  if (nav.sub === "dispatch") {
+    return subHeader("Amul Tanker Dispatch", `<button class="primary-btn" onclick="openAddDispatch()">${t("add")}</button>`) +
+      `<div class="group-card">${state.chillerDispatch.map(d => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${d.tanker} • Seal: ${d.seal}</div>
+            <div class="row-sub num">${d.date} • ${d.dest} • Fat ${d.fat}% • SNF ${d.snf}%</div>
+          </div>
+          <div class="row-meta">
+            <span class="badge badge-blue num">${Number(d.liters).toLocaleString("en-IN")} L</span>
+            <button class="danger-btn" onclick="delItem('chillerDispatch','${d.id}')">×</button>
+          </div>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "payments") {
+    return subHeader("15-Day Amul Payment Cycle", `<button class="primary-btn" onclick="openAddChillerPay()">${t("add")}</button>`) +
+      `<div class="group-card">${state.chillerPayments.map(p => {
+        const m = Number(p.amulInflow) - Number(p.farmerPayout);
+        return `<div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${p.cycle}</div>
+            <div class="row-sub num">Amul Inflow: ${fmtINR(p.amulInflow)} • Farmers: ${fmtINR(p.farmerPayout)}</div>
+          </div>
+          <div class="row-meta">
+            <span class="badge badge-green num">Margin ${fmtINR(m)}</span>
+            <button class="danger-btn" onclick="delItem('chillerPayments','${p.id}')">×</button>
+          </div>
+        </div>`;
+      }).join("")}</div>`;
+  }
+
+  if (nav.sub === "mcc") {
+    return subHeader("Village MCC & 50 km Routes", `<button class="primary-btn" onclick="openAddMCC()">${t("add")}</button>`) +
+      `<div class="group-card">${state.chillerMCC.map(c => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${c.name}</div>
+            <div class="row-sub">${c.route} • ${c.farmers} farmers • Avg ${Number(c.dailyAvg).toLocaleString("en-IN")} L/day</div>
+          </div>
+          <div class="row-meta"><span class="badge badge-green">${c.status}</span><button class="danger-btn" onclick="delItem('chillerMCC','${c.id}')">×</button></div>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "lab") {
+    return subHeader("Milk Quality Lab", `<button class="primary-btn" onclick="openAddLab()">${t("add")}</button>`) +
+      `<div class="group-card">${state.chillerLab.map(l => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${l.center} <span style="font-size:12px;color:var(--text-2)">(${l.date})</span></div>
+            <div class="row-sub num">Fat ${l.fat}% • SNF ${l.snf}% • MBRT ${l.mbrt} • Adulteration: ${l.adulteration}</div>
+          </div>
+          <div class="row-meta">
+            <span class="badge ${l.result==='Pass'?'badge-green':'badge-red'}">${l.result}</span>
+            <button class="danger-btn" onclick="delItem('chillerLab','${l.id}')">×</button>
+          </div>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "maint") {
+    return subHeader("DG Diesel & Compressor Log", `<button class="primary-btn" onclick="openAddMaint()">${t("add")}</button>`) +
+      `<div class="group-card">${state.chillerMaint.map(m => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${m.item}</div>
+            <div class="row-sub num">${m.date} • Diesel: ${m.dieselL} L • Run: ${m.runHrs} hrs • ${m.notes}</div>
+          </div>
+          <div class="row-meta">
+            <span class="badge badge-orange num">${fmtINR(m.cost)}</span>
+            <button class="danger-btn" onclick="delItem('chillerMaint','${m.id}')">×</button>
+          </div>
+        </div>
+      `).join("")}</div>`;
+  }
+
+  if (nav.sub === "cpayroll") {
+    return subHeader("Chiller Plant Payroll", `<button class="primary-btn" onclick="openAddChillerPayroll()">${t("add")}</button>`) +
+      `<div class="group-card">${state.chillerPayroll.map(p => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${p.name} <span class="badge">${p.cycle}</span></div>
+            <div class="row-sub num">Salary: ${fmtINR(p.amount)}</div>
+          </div>
+          <div class="row-meta">
+            <button class="ghost-btn" onclick="togglePayStatus('chillerPayroll','${p.id}')">${p.status}</button>
+            <button class="danger-btn" onclick="delItem('chillerPayroll','${p.id}')">×</button>
+          </div>
+        </div>
+      `).join("")}</div>`;
+  }
+  return "";
+}
+
+// ==================== 4. DAILY CHECKLIST WORKSPACE ====================
+function renderChecklistHome() {
+  const total = CHECKLIST_ITEMS.length;
+  const done = CHECKLIST_ITEMS.filter(x => state.checklistDone[x.id]).length;
+  const pct = Math.round((done / total) * 100);
+  const r = 34, c = 2 * Math.PI * r, offset = c - (pct / 100) * c;
+
+  const renderPart = (part, title, color) => {
+    const items = CHECKLIST_ITEMS.filter(x => x.part === part);
+    const pd = items.filter(x => state.checklistDone[x.id]).length;
+    return `<div class="sec-head"><span class="sec-title" style="color:${color}">${title} (${pd}/${items.length})</span></div>
+      <div class="group-card">${items.map(it => `
+        <div class="check-item ${state.checklistDone[it.id]?'done':''}" onclick="toggleCheck('${it.id}')">
+          <div class="check-box">${state.checklistDone[it.id]?IC.tick:''}</div>
+          <div class="check-text" style="font-size:14px">${state.lang==='hi'?it.hi:it.en}</div>
+        </div>
+      `).join("")}</div>`;
+  };
+
+  return `
+    <div class="panel">
+      <div class="ring-wrap">
+        <svg width="82" height="82" viewBox="0 0 82 82">
+          <circle cx="41" cy="41" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="8"/>
+          <circle cx="41" cy="41" r="${r}" fill="none" stroke="${pct===100?'var(--green)':'var(--blue)'}" stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="${c}" stroke-dashoffset="${offset}" transform="rotate(-90 41 41)" style="transition:stroke-dashoffset 0.3s ease"/>
+          <text x="41" y="45" text-anchor="middle" fill="var(--text)" font-size="16" font-weight="700" class="num">${pct}%</text>
+        </svg>
+        <div style="flex:1">
+          <div style="font-size:17px;font-weight:700">Master Daily Closing Checklist</div>
+          <div style="font-size:13px;color:var(--text-2);margin-top:2px" class="num">${done} of ${total} completed • ${todayStr()}</div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button class="primary-btn" onclick="saveChecklistLog()">Save Today's Log</button>
+            <button class="ghost-btn" onclick="resetChecklist()">Reset for Tomorrow</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    ${renderPart("A", "Part A — Govt Office (12 Items)", "var(--blue)")}
+    ${renderPart("B", "Part B — Madhab Bakery (4 Items)", "var(--orange)")}
+    ${renderPart("C", "Part C — Amul Chiller (4 Items)", "var(--teal)")}
+
+    <div class="sec-head"><span class="sec-title">Daily Executive Remarks</span></div>
+    <div class="panel">
+      <div class="field">
+        <textarea rows="3" placeholder="Notes for tomorrow, pending calls, follow-ups..." oninput="state.checklistNotes=this.value;saveState()">${state.checklistNotes || ""}</textarea>
+      </div>
+    </div>
+
+    ${state.checklistHistory.length ? `
+      <div class="sec-head"><span class="sec-title">Saved Log History</span></div>
+      <div class="group-card">${state.checklistHistory.slice(0, 7).map(h => `
+        <div class="list-row" style="cursor:default">
+          <div class="row-body">
+            <div class="row-title">${h.date} — ${h.done}/${h.total} (${h.pct}%)</div>
+            <div class="row-sub">${h.notes || "No remarks"}</div>
+          </div>
+          <span class="badge ${h.pct===100?'badge-green':'badge-blue'} num">${h.pct}%</span>
+        </div>
+      `).join("")}</div>
+    ` : ""}
+  `;
+}
+
+// ==================== INTERACTIONS & MUTATIONS ====================
+function delItem(arrKey, id) {
+  state[arrKey] = state[arrKey].filter(x => x.id !== id);
+  saveState(); render(); toast("Deleted");
+}
+function cycleTaskStatus(id) {
+  const order = ["Pending", "In Progress", "Completed"];
+  const item = state.workTasks.find(x => x.id === id);
+  if (!item) return;
+  item.status = order[(order.indexOf(item.status) + 1) % order.length];
+  if (item.status === "Completed") item.disposal = todayStr();
+  saveState(); render();
+}
+function advanceCompliance(id) {
+  const c = state.compliance.find(x => x.id === id);
+  if (!c) return;
+  const d = todayStr();
+  if (!c.letter1) { c.letter1 = d; c.status = "1st Letter Sent"; }
+  else if (!c.rem1) { c.rem1 = d; c.status = "1st Reminder Sent"; }
+  else if (!c.rem2) { c.rem2 = d; c.status = "2nd Reminder Sent"; }
+  else if (!c.rem3) { c.rem3 = d; c.status = "3rd Reminder / Final"; }
+  else if (c.legal === "Pending" || c.legal === "Warning Issued") { c.legal = "Compounding / Prosecution"; c.status = "Legal Action"; }
+  else { c.disposal = d; c.status = "Closed"; }
+  saveState(); render(); toast("Updated: " + c.status);
+}
+function toggleOshwc(i) { state.oshwcChecks[i] = !state.oshwcChecks[i]; saveState(); render(); }
+function copyNotice() {
+  const txt = document.getElementById("oshwcNoticeBox").innerText;
+  navigator.clipboard.writeText(txt).then(() => toast("Hindi Notice Copied"));
+}
+function toggleBocw(i) { state.bocwChecks[i] = !state.bocwChecks[i]; saveState(); render(); }
+function resetBocw() { state.bocwChecks = {}; saveState(); render(); toast("BOCW Checklist Reset"); }
+
+function recordReceipt(id) {
+  const r = state.bakeryReceivables.find(x => x.id === id);
+  if (!r) return;
+  const val = prompt(`Enter payment received from ${r.dealer} (₹):`, Math.max(0, r.bill - r.received));
+  if (val && !isNaN(val)) {
+    r.received = Number(r.received) + Number(val);
+    saveState(); render(); toast("Payment recorded");
+  }
+}
+function toggleClearance(id) {
+  const c = state.bakeryClearance.find(x => x.id === id);
+  if (!c) return;
+  c.signedLetter = c.signedLetter === "Received" ? "Pending" : "Received";
+  c.date = c.signedLetter === "Received" ? todayStr() : "";
+  saveState(); render();
+}
+function togglePayStatus(key, id) {
+  const p = state[key].find(x => x.id === id);
+  if (!p) return;
+  p.status = p.status === "Paid" ? "Pending" : "Paid";
+  saveState(); render();
+}
+
+function adjTank(id, delta) {
+  const tk = state.chillerTanks.find(x => x.id === id);
+  if (!tk) return;
+  tk.level = Math.max(0, Math.min(tk.capacity, tk.level + delta));
+  saveState(); render();
+}
+function adjTemp(id, delta) {
+  const tk = state.chillerTanks.find(x => x.id === id);
+  if (!tk) return;
+  tk.temp = Math.max(1.0, Math.min(12.0, Number((tk.temp + delta).toFixed(1))));
+  saveState(); render();
+}
+function toggleAgitator(id) {
+  const tk = state.chillerTanks.find(x => x.id === id);
+  if (!tk) return;
+  tk.agitator = !tk.agitator;
+  saveState(); render();
+}
+
+function toggleCheck(id) { state.checklistDone[id] = !state.checklistDone[id]; saveState(); render(); }
+function saveChecklistLog() {
+  const total = CHECKLIST_ITEMS.length;
+  const done = CHECKLIST_ITEMS.filter(x => state.checklistDone[x.id]).length;
+  state.checklistHistory.unshift({ date: todayStr(), done, total, pct: Math.round((done/total)*100), notes: state.checklistNotes });
+  saveState(); render(); toast("Daily log saved");
+}
+function resetChecklist() { state.checklistDone = {}; state.checklistNotes = ""; saveState(); render(); toast("Ready for tomorrow"); }
+
+// ==================== MODAL / BOTTOM SHEETS ====================
+function openSheet(html) {
+  document.getElementById("sheetContent").innerHTML = html;
+  document.getElementById("sheetBackdrop").classList.add("open");
+}
+function closeSheet() { document.getElementById("sheetBackdrop").classList.remove("open"); }
+function uid() { return "id_" + Date.now() + "_" + Math.floor(Math.random()*999); }
+
+function openAddWorkTask(defaultMod) {
+  openSheet(`<h3 style="margin:0 0 12px">Add Work Task</h3>
+    <div class="form-grid">
+      <div class="field"><label>Module</label><select id="f_mod">${WORK_MODULES.map(m=>`<option ${m.id===defaultMod?'selected':''}>${m.id}</option>`).join("")}</select></div>
+      <div class="field"><label>Priority</label><select id="f_pri"><option>P1</option><option selected>P2</option><option>P3</option><option>P4</option></select></div>
+      <div class="field"><label>Task Description</label><input id="f_title" placeholder="e.g. Site plan approval"/></div>
+      <div class="field"><label>Factory / Person</label><input id="f_party" placeholder="Unit or applicant name"/></div>
+      <div class="field"><label>Due Date</label><input id="f_due" type="date" value="${addDays(todayStr(),3)}"/></div>
+      <div class="field"><label>Next Action</label><input id="f_next" placeholder="Next step"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="submitWorkTask()">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function submitWorkTask() {
+  const title = document.getElementById("f_title").value.trim();
+  if (!title) return toast("Enter task description");
+  state.workTasks.unshift({ id: uid(), module: document.getElementById("f_mod").value, priority: document.getElementById("f_pri").value, title, party: document.getElementById("f_party").value, received: todayStr(), due: document.getElementById("f_due").value, status: "Pending", nextAction: document.getElementById("f_next").value, disposal: "" });
+  saveState(); closeSheet(); render(); toast("Task added");
+}
+
+function openAddCompliance() {
+  openSheet(`<h3 style="margin:0 0 12px">New Inspection Compliance Case</h3>
+    <div class="form-grid">
+      <div class="field"><label>Factory Name & Address</label><input id="c_fac" placeholder="Factory name, Sector"/></div>
+      <div class="field"><label>Inspection Date</label><input id="c_dt" type="date" value="${todayStr()}"/></div>
+      <div class="field"><label>Deficiencies Found</label><input id="c_def" placeholder="Machine guard, PPE, NOC..."/></div>
+      <div class="field"><label>Relevant Section / Rule</label><input id="c_sec" placeholder="OSH&WC Code Sec..."/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="submitCompliance()">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function submitCompliance() {
+  const factory = document.getElementById("c_fac").value.trim();
+  if (!factory) return toast("Enter factory name");
+  state.compliance.unshift({ id: uid(), factory, inspDate: document.getElementById("c_dt").value, defects: document.getElementById("c_def").value, section: document.getElementById("c_sec").value, letter1: "", rem1: "", rem2: "", rem3: "", status: "Inspected", legal: "Pending", disposal: "" });
+  saveState(); closeSheet(); render(); toast("Compliance case added");
+}
+
+function openAddSurvey() {
+  openSheet(`<h3 style="margin:0 0 12px">Unregistered Unit Survey</h3>
+    <div class="form-grid">
+      <div class="field"><label>Unit Name</label><input id="s_name"/></div>
+      <div class="field"><label>Address & Sector</label><input id="s_addr"/></div>
+      <div class="field"><label>Owner / Manager</label><input id="s_own"/></div>
+      <div class="field"><label>Phone</label><input id="s_ph"/></div>
+      <div class="field"><label>Process</label><input id="s_proc"/></div>
+      <div class="field"><label>Est. Workers</label><input id="s_wrk" type="number" value="15"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="submitSurvey()">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function submitSurvey() {
+  const name = document.getElementById("s_name").value.trim();
+  if (!name) return toast("Enter unit name");
+  state.surveys.unshift({ id: uid(), name, address: document.getElementById("s_addr").value, owner: document.getElementById("s_own").value, phone: document.getElementById("s_ph").value, process: document.getElementById("s_proc").value, workers: Number(document.getElementById("s_wrk").value||0), regStatus: "Unregistered", licenseStatus: "None", planStatus: "None", law: "OSH&WC", action: "Registration notice issued" });
+  saveState(); closeSheet(); render(); toast("Survey saved");
+}
+
+function openAddIgot() {
+  openSheet(`<h3 style="margin:0 0 12px">Log iGOT Module</h3>
+    <div class="form-grid">
+      <div class="field"><label>Module Name</label><input id="ig_m"/></div>
+      <div class="field"><label>Minutes</label><input id="ig_min" type="number" value="30"/></div>
+      <div class="field"><label>Certificate ID</label><input id="ig_c"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="submitIgot()">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function submitIgot() {
+  const m = document.getElementById("ig_m").value.trim();
+  if (!m) return toast("Enter module name");
+  state.igot.unshift({ id: uid(), module: m, date: todayStr(), mins: Number(document.getElementById("ig_min").value||30), status: "Completed", cert: document.getElementById("ig_c").value });
+  saveState(); closeSheet(); render(); toast("iGOT logged");
+}
+
+function openAddBakeryProd() {
+  openSheet(`<h3 style="margin:0 0 12px">Log Daily Bread Production</h3>
+    <div class="form-grid">
+      <div class="field"><label>Normal Bread</label><input id="p_n" type="number" value="400"/></div>
+      <div class="field"><label>Brown Bread</label><input id="p_b" type="number" value="120"/></div>
+      <div class="field"><label>Fruite Gattu</label><input id="p_f" type="number" value="90"/></div>
+      <div class="field"><label>नैनो बंद</label><input id="p_na" type="number" value="70"/></div>
+      <div class="field"><label>100g Bread</label><input id="p_100" type="number" value="50"/></div>
+      <div class="field"><label>Flour Used (kg)</label><input id="p_fl" type="number" value="500"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="submitBakeryProd()">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function submitBakeryProd() {
+  state.bakeryProd.unshift({ id: uid(), date: todayStr(), normal: +document.getElementById("p_n").value, brown: +document.getElementById("p_b").value, fruite: +document.getElementById("p_f").value, nano: +document.getElementById("p_na").value, bread100: +document.getElementById("p_100").value, flourKg: +document.getElementById("p_fl").value, sugarKg: 40, yeastKg: 8, wastage: 0 });
+  saveState(); closeSheet(); render(); toast("Production logged");
+}
+
+function openAddCrate() {
+  openSheet(`<h3 style="margin:0 0 12px">Log Field Crate Sales</h3>
+    <div class="form-grid">
+      <div class="field"><label>Field Staff Name</label><input id="cr_s" placeholder="Staff name"/></div>
+      <div class="field"><label>Posting District</label><input id="cr_d" placeholder="e.g. Unnao"/></div>
+      <div class="field"><label>KM from Civil Lines</label><input id="cr_km" type="number" value="25"/></div>
+      <div class="field"><label>Normal Crates</label><input id="cr_n" type="number" value="350"/></div>
+      <div class="field"><label>Brown Crates</label><input id="cr_b" type="number" value="150"/></div>
+      <div class="field"><label>Fruite Gattu Crates</label><input id="cr_f" type="number" value="110"/></div>
+      <div class="field"><label>नैनो बंद (Excl.)</label><input id="cr_na" type="number" value="40"/></div>
+      <div class="field"><label>100g Bread (Excl.)</label><input id="cr_100" type="number" value="30"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="submitCrate()">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function submitCrate() {
+  const s = document.getElementById("cr_s").value.trim();
+  if (!s) return toast("Enter staff name");
+  state.bakeryCrates.unshift({ id: uid(), date: todayStr(), staff: s, district: document.getElementById("cr_d").value, kmFromCivil: +document.getElementById("cr_km").value, normal: +document.getElementById("cr_n").value, brown: +document.getElementById("cr_b").value, fruite: +document.getElementById("cr_f").value, nano: +document.getElementById("cr_na").value, bread100: +document.getElementById("cr_100").value });
+  saveState(); closeSheet(); render(); toast("Crate sales calculated");
+}
+
+function openAddBakeryStaff() {
+  openSheet(`<h3 style="margin:0 0 12px">Add Field Staff</h3>
+    <div class="form-grid">
+      <div class="field"><label>Name</label><input id="bs_n"/></div>
+      <div class="field"><label>Posting District</label><input id="bs_d"/></div>
+      <div class="field"><label>Base Salary (₹)</label><input id="bs_s" type="number" value="20000"/></div>
+      <div class="field"><label>Fuel Rate (₹/km)</label><input id="bs_f" type="number" step="0.5" value="3.5"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.bakeryStaff.push({id:uid(),name:bs_n.value,role:'Field Marketing',district:bs_d.value,baseSalary:+bs_s.value,fuelRate:+bs_f.value,targetCrates:600});saveState();closeSheet();render();toast('Staff added')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddReceivable() {
+  openSheet(`<h3 style="margin:0 0 12px">Add 15-Day Dealer Bill</h3>
+    <div class="form-grid">
+      <div class="field"><label>Dealer Name</label><input id="br_d"/></div>
+      <div class="field"><label>Bill Amount (₹)</label><input id="br_b" type="number"/></div>
+      <div class="field"><label>Received Now (₹)</label><input id="br_r" type="number" value="0"/></div>
+      <div class="field"><label>15-Day Due Date</label><input id="br_dt" type="date" value="${addDays(todayStr(),15)}"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.bakeryReceivables.unshift({id:uid(),dealer:br_d.value,bill:+br_b.value,received:+br_r.value,dueDate:br_dt.value});saveState();closeSheet();render();toast('Bill added')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddClearance() {
+  openSheet(`<h3 style="margin:0 0 12px">Add Retail Crate Clearance</h3>
+    <div class="form-grid">
+      <div class="field"><label>Retail Party</label><input id="cl_p"/></div>
+      <div class="field"><label>Month</label><input id="cl_m" value="Nov 2026"/></div>
+      <div class="field"><label>Crates Held</label><input id="cl_c" type="number" value="25"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.bakeryClearance.unshift({id:uid(),party:cl_p.value,month:cl_m.value,cratesHeld:+cl_c.value,signedLetter:'Pending',date:''});saveState();closeSheet();render();toast('Added')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddBakeryPayroll() {
+  openSheet(`<h3 style="margin:0 0 12px">Add Payroll Entry</h3>
+    <div class="form-grid">
+      <div class="field"><label>Worker / Staff Name</label><input id="bp_n"/></div>
+      <div class="field"><label>Cycle</label><select id="bp_c"><option>Weekly</option><option>Monthly</option></select></div>
+      <div class="field"><label>Salary / Wage (₹)</label><input id="bp_a" type="number"/></div>
+      <div class="field"><label>Advance (₹)</label><input id="bp_v" type="number" value="0"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.bakeryPayroll.unshift({id:uid(),name:bp_n.value,cycle:bp_c.value,amount:+bp_a.value,advance:+bp_v.value,status:'Pending',date:todayStr()});saveState();closeSheet();render();toast('Saved')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddExpense() {
+  openSheet(`<h3 style="margin:0 0 12px">Add Factory Expense</h3>
+    <div class="form-grid">
+      <div class="field"><label>Category</label><select id="ex_c"><option>Electricity Bill</option><option>Raw Material</option><option>Machine Maintenance</option><option>Diesel & Transport</option><option>Govt Fees & License</option><option>Other</option></select></div>
+      <div class="field"><label>Party / Vendor</label><input id="ex_p"/></div>
+      <div class="field"><label>Amount (₹)</label><input id="ex_a" type="number"/></div>
+      <div class="field"><label>Mode</label><select id="ex_m"><option>Cash</option><option>Bank</option><option>UPI</option></select></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.bakeryExpenses.unshift({id:uid(),date:todayStr(),category:ex_c.value,party:ex_p.value,amount:+ex_a.value,mode:ex_m.value});saveState();closeSheet();render();toast('Expense added')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddFleet() {
+  openSheet(`<h3 style="margin:0 0 12px">Add Delivery Vehicle</h3>
+    <div class="form-grid">
+      <div class="field"><label>Vehicle No.</label><input id="fl_v"/></div>
+      <div class="field"><label>Route</label><input id="fl_r"/></div>
+      <div class="field"><label>Driver</label><input id="fl_d"/></div>
+      <div class="field"><label>Crates Loaded</label><input id="fl_c" type="number" value="300"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.bakeryFleet.unshift({id:uid(),vehicle:fl_v.value,route:fl_r.value,driver:fl_d.value,cratesLoaded:+fl_c.value,serviceDue:addDays(todayStr(),30)});saveState();closeSheet();render();toast('Vehicle added')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+
+function openAddMilk() {
+  openSheet(`<h3 style="margin:0 0 12px">Log Milk Reception</h3>
+    <div class="form-grid">
+      <div class="field"><label>Shift</label><select id="mk_s"><option>Morning</option><option>Evening</option></select></div>
+      <div class="field"><label>MCC / Center</label><input id="mk_c" placeholder="Purwa MCC-01"/></div>
+      <div class="field"><label>Liters</label><input id="mk_l" type="number" value="5000"/></div>
+      <div class="field"><label>Fat %</label><input id="mk_f" type="number" step="0.1" value="6.0"/></div>
+      <div class="field"><label>SNF %</label><input id="mk_n" type="number" step="0.1" value="8.6"/></div>
+      <div class="field"><label>Rate (₹/L)</label><input id="mk_r" type="number" value="53"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.chillerMilk.unshift({id:uid(),date:todayStr(),shift:mk_s.value,center:mk_c.value,liters:+mk_l.value,fat:+mk_f.value,snf:+mk_n.value,rate:+mk_r.value});saveState();closeSheet();render();toast('Milk logged')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddDispatch() {
+  openSheet(`<h3 style="margin:0 0 12px">Log Amul Tanker Dispatch</h3>
+    <div class="form-grid">
+      <div class="field"><label>Tanker No.</label><input id="dp_t" placeholder="GJ-01-XX-0000"/></div>
+      <div class="field"><label>Seal No.</label><input id="dp_s" placeholder="AMUL-XXXXX"/></div>
+      <div class="field"><label>Liters</label><input id="dp_l" type="number" value="15000"/></div>
+      <div class="field"><label>Fat %</label><input id="dp_f" type="number" step="0.1" value="6.1"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.chillerDispatch.unshift({id:uid(),date:todayStr(),tanker:dp_t.value,seal:dp_s.value,liters:+dp_l.value,fat:+dp_f.value,snf:8.6,dest:'Amul Dairy Plant'});saveState();closeSheet();render();toast('Dispatch logged')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddChillerPay() {
+  openSheet(`<h3 style="margin:0 0 12px">Add 15-Day Amul Billing Cycle</h3>
+    <div class="form-grid">
+      <div class="field"><label>Cycle Period</label><input id="cp_c" placeholder="1–15 Dec 2026"/></div>
+      <div class="field"><label>Amul Inflow (₹)</label><input id="cp_i" type="number"/></div>
+      <div class="field"><label>Farmer Payout (₹)</label><input id="cp_o" type="number"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.chillerPayments.push({id:uid(),cycle:cp_c.value,amulInflow:+cp_i.value,farmerPayout:+cp_o.value,status:'Active'});saveState();closeSheet();render();toast('Cycle saved')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddMCC() {
+  openSheet(`<h3 style="margin:0 0 12px">Add Village MCC</h3>
+    <div class="form-grid">
+      <div class="field"><label>MCC Name</label><input id="mc_n"/></div>
+      <div class="field"><label>Route & Distance</label><input id="mc_r" placeholder="Purwa (18 km)"/></div>
+      <div class="field"><label>Active Farmers</label><input id="mc_f" type="number" value="80"/></div>
+      <div class="field"><label>Avg Liters/Day</label><input id="mc_a" type="number" value="4000"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.chillerMCC.push({id:uid(),name:mc_n.value,route:mc_r.value,farmers:+mc_f.value,dailyAvg:+mc_a.value,status:'Active'});saveState();closeSheet();render();toast('MCC added')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddLab() {
+  openSheet(`<h3 style="margin:0 0 12px">Log Quality Lab Test</h3>
+    <div class="form-grid">
+      <div class="field"><label>Center</label><input id="lb_c" placeholder="Purwa MCC-01"/></div>
+      <div class="field"><label>Fat %</label><input id="lb_f" type="number" step="0.1" value="6.1"/></div>
+      <div class="field"><label>SNF %</label><input id="lb_s" type="number" step="0.1" value="8.6"/></div>
+      <div class="field"><label>Result</label><select id="lb_r"><option>Pass</option><option>Alert</option></select></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.chillerLab.unshift({id:uid(),date:todayStr(),center:lb_c.value,fat:+lb_f.value,snf:+lb_s.value,mbrt:'5.2 hrs',adulteration:'Negative',result:lb_r.value});saveState();closeSheet();render();toast('Lab test saved')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddMaint() {
+  openSheet(`<h3 style="margin:0 0 12px">Log DG Diesel / Maintenance</h3>
+    <div class="form-grid">
+      <div class="field"><label>Equipment</label><input id="mt_i" placeholder="DG Set / Compressor"/></div>
+      <div class="field"><label>Diesel (Liters)</label><input id="mt_d" type="number" value="0"/></div>
+      <div class="field"><label>Run Hours</label><input id="mt_h" type="number" step="0.5" value="4"/></div>
+      <div class="field"><label>Cost (₹)</label><input id="mt_c" type="number" value="0"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.chillerMaint.unshift({id:uid(),date:todayStr(),item:mt_i.value,dieselL:+mt_d.value,runHrs:+mt_h.value,cost:+mt_c.value,notes:'Logged'});saveState();closeSheet();render();toast('Logged')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+function openAddChillerPayroll() {
+  openSheet(`<h3 style="margin:0 0 12px">Add Chiller Staff</h3>
+    <div class="form-grid">
+      <div class="field"><label>Staff Name</label><input id="cpr_n"/></div>
+      <div class="field"><label>Cycle</label><select id="cpr_c"><option>Monthly</option><option>Weekly</option></select></div>
+      <div class="field"><label>Salary (₹)</label><input id="cpr_a" type="number"/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="primary-btn" onclick="state.chillerPayroll.unshift({id:uid(),name:cpr_n.value,cycle:cpr_c.value,amount:+cpr_a.value,status:'Pending'});saveState();closeSheet();render();toast('Added')">${t("save")}</button><button class="ghost-btn" onclick="closeSheet()">${t("cancel")}</button></div>`);
+}
+
+// ==================== BACKUP & EXPORT SHEET ====================
+function openBackupSheet() {
+  openSheet(`
+    <h3 style="margin:0 0 6px">Backup & Export Data</h3>
+    <p style="font-size:13px;color:var(--text-2);margin:0 0 14px">All data is stored privately on your device (LocalStorage). Export JSON for full backup or CSV for Excel.</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="primary-btn" style="justify-content:center" onclick="exportJSON()">Download Full JSON Backup</button>
+      <button class="ghost-btn" onclick="exportCSV('workTasks','work_tasks.csv')">Export Work Tasks (CSV / Excel)</button>
+      <button class="ghost-btn" onclick="exportCSV('compliance','compliance_register.csv')">Export Compliance Register (CSV)</button>
+      <button class="ghost-btn" onclick="exportCSV('bakeryCrates','bakery_crates.csv')">Export Bakery Crates (CSV)</button>
+      <button class="ghost-btn" onclick="exportCSV('chillerMilk','chiller_milk.csv')">Export Chiller Milk Log (CSV)</button>
+      <label class="ghost-btn" style="text-align:center;cursor:pointer">Restore JSON Backup <input type="file" accept=".json" style="display:none" onchange="importJSON(event)"/></label>
+    </div>
+  `);
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  downloadBlob(blob, `DailyWorkManager_Backup_${todayStr()}.json`);
+}
+function exportCSV(key, filename) {
+  const arr = state[key] || [];
+  if (!arr.length) return toast("No rows to export");
+  const cols = Object.keys(arr[0]);
+  const csv = [cols.join(","), ...arr.map(r => cols.map(c => `"${String(r[c]??"").replace(/"/g,'""')}"`).join(","))].join("\n");
+  downloadBlob(new Blob([csv], { type: "text/csv" }), filename);
+}
+function importJSON(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try { state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(rd.result)); saveState(); closeSheet(); render(); toast("Backup restored"); }
+    catch (err) { toast("Invalid backup file"); }
+  };
+  rd.readAsText(f);
+}
+function downloadBlob(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ==================== PWA ICON, MANIFEST & INSTALL SHEET ====================
+function makeIconDataURL(size) {
+  const cv = document.createElement("canvas");
+  cv.width = size; cv.height = size;
+  const ctx = cv.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, size, size);
+  g.addColorStop(0, "#0F172A"); g.addColorStop(1, "#2563EB");
+  const r = size * 0.22;
+  ctx.beginPath();
+  ctx.moveTo(r, 0); ctx.arcTo(size, 0, size, size, r); ctx.arcTo(size, size, 0, size, r);
+  ctx.arcTo(0, size, 0, 0, r); ctx.arcTo(0, 0, size, 0, r); ctx.closePath();
+  ctx.fillStyle = g; ctx.fill();
+
+  ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = size * 0.045;
+  ctx.strokeRect(size*0.20, size*0.27, size*0.60, size*0.48);
+  ctx.beginPath();
+  ctx.moveTo(size*0.37, size*0.27); ctx.lineTo(size*0.37, size*0.18);
+  ctx.lineTo(size*0.63, size*0.18); ctx.lineTo(size*0.63, size*0.27); ctx.stroke();
+
+  [[0.37,"#60A5FA"],[0.50,"#FBBF24"],[0.63,"#34D399"]].forEach(([x,col]) => {
+    ctx.beginPath(); ctx.arc(size*x, size*0.40, size*0.038, 0, Math.PI*2); ctx.fillStyle = col; ctx.fill();
+  });
+
+  ctx.beginPath(); ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = size * 0.055; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.moveTo(size*0.37, size*0.58); ctx.lineTo(size*0.46, size*0.67); ctx.lineTo(size*0.65, size*0.48); ctx.stroke();
+  return cv.toDataURL("image/png");
+}
+
+function setupPWA() {
+  const icon192 = makeIconDataURL(192);
+  const icon512 = makeIconDataURL(512);
+  const linkApple = document.createElement("link");
+  linkApple.rel = "apple-touch-icon"; linkApple.href = icon192; document.head.appendChild(linkApple);
+  const linkFav = document.createElement("link");
+  linkFav.rel = "icon"; linkFav.href = icon192; document.head.appendChild(linkFav);
+  const manifest = {
+    name: "Daily Work Manager", short_name: "Daily Work", start_url: ".", display: "standalone",
+    background_color: "#0F172A", theme_color: "#007AFF",
+    icons: [{ src: icon192, sizes: "192x192", type: "image/png" }, { src: icon512, sizes: "512x512", type: "image/png" }]
+  };
+  const mLink = document.createElement("link");
+  mLink.rel = "manifest";
+  mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+  document.head.appendChild(mLink);
+}
+
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
+
+function openInstallSheet() {
+  openSheet(`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <img src="${makeIconDataURL(192)}" width="54" height="54" style="border-radius:14px"/>
+      <div>
+        <div style="font-size:17px;font-weight:700">Daily Work Manager</div>
+        <div style="font-size:12px;color:var(--text-2)">Installable Phone App (Android & iOS)</div>
+      </div>
+    </div>
+    ${deferredPrompt ? `<button class="primary-btn" style="width:100%;justify-content:center;margin-bottom:10px" onclick="triggerInstall()">Install App Now</button>` : ""}
+    <div class="panel" style="font-size:13px;line-height:1.5">
+      <strong>Android (Chrome):</strong> Tap ⋮ Menu → <em>Install app</em> or <em>Add to Home screen</em>.<br/>
+      <strong>iPhone (Safari):</strong> Tap Share → <em>Add to Home Screen</em>.
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="ghost-btn" onclick="downloadIcon512()">Download 512px PNG App Logo</button>
+      <button class="ghost-btn" onclick="downloadSelfHTML()">Download Offline HTML File (index.html)</button>
+    </div>
+  `);
+}
+function triggerInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => { deferredPrompt = null; closeSheet(); });
+}
+function downloadIcon512() {
+  const a = document.createElement("a");
+  a.href = makeIconDataURL(512); a.download = "DailyWorkManager_Icon_512.png"; a.click();
+}
+function downloadSelfHTML() {
+  const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  downloadBlob(new Blob([html], { type: "text/html" }), "index.html");
+}
+
+// ==================== INIT ====================
+setupPWA();
+applyTheme();
+render();
+setTimeout(() => document.getElementById("splash").classList.add("hide"), 600);
+</script>
+</body>
+</html>
